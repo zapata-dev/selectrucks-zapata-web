@@ -36,19 +36,7 @@
     { name: 'VNL64T 2019',           branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/06-vnl64t-2019-zapopan.webp' },
     { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/07-cascadia-2018-zapopan.webp' },
     { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: 'assets/promo-especial/08-cascadia-2020-queretaro.webp' },
-    { name: 'Caja refrigerada 2019', branch: 'León',                                           file: 'assets/promo-especial/09-caja-refrigerada-2019-leon.webp' },
     { name: 'Cascadia 2016',         branch: 'Tlalnepantla',                                   file: 'assets/promo-especial/10-cascadia-2016-tlalnepantla.webp' }
-  ];
-
-  var EVENTOS = [
-    {
-      name: 'Gran Feria de Seminuevos',
-      branch: 'León',
-      file: 'assets/eventos/gran-feria-seminuevos-leon.webp',
-      alt: 'Gran Feria de Seminuevos, 25 y 26 de noviembre en Agencia Zapata Camiones León. Desde 0% de enganche y tasa desde 9% anual. ' +
-           'Arrendamiento financiero con Financiera Daimler Truck, con tasa fija anual del 9% a un plazo de 12 meses. ' +
-           'Sujeto a aprobación y condiciones de la financiera.'
-    }
   ];
 
   function sucursales(lista) {
@@ -66,9 +54,9 @@
       label: 'Promoción especial',
       gallery: PROMO_ESPECIAL,
       // Unidades disponibles: algunos modelos tienen más de una, así que no es el número de artes
-      count: 16,
+      count: 15,
       countLabel: 'unidades en precio especial',
-      desc: PROMO_ESPECIAL.length + ' modelos de tractocamiones y cajas refrigeradas en ' + sucursales(PROMO_ESPECIAL) + ' sucursales.',
+      desc: PROMO_ESPECIAL.length + ' modelos de tractocamiones en ' + sucursales(PROMO_ESPECIAL) + ' sucursales.',
       text: 'Hasta agotar existencias',
       cta: 'Me interesa esta unidad',
       // El botón lleva a Contacto con la sucursal, el motivo y un mensaje de la unidad que se está viendo
@@ -79,22 +67,6 @@
           mensaje: 'Hola, quiero conocer más sobre la unidad ' + a.name + ' de Zapata ' + a.branch + ' que está en promoción especial.'
         });
       }
-    },
-    {
-      type: 'evento',
-      tab: 'Eventos',
-      tabSub: '25 y 26 de noviembre',
-      label: 'Evento',
-      gallery: EVENTOS,
-      title: 'Gran Feria de Seminuevos',
-      text: '25 y 26 de noviembre · Zapata Camiones León',
-      perks: ['Desde 0% de enganche', 'Tasa desde 9% anual'],
-      meta: 'Blvd. Aeropuerto 868, León, Gto.',
-      // Leyenda del financiamiento, tal como viene en el arte
-      legal: 'Arrendamiento financiero con Financiera Daimler Truck, con tasa fija anual del 9% a un plazo de 12 meses. ' +
-             'Sujeto a aprobación y condiciones de la financiera. Consulta requisitos y detalles con tu asesor.',
-      cta: 'Quiero asistir',
-      href: function () { return contacto({ sucursal: 'León', motivo: 'Gran Feria de Seminuevos' }); }
     }
   ];
 

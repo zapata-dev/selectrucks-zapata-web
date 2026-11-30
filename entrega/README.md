@@ -26,8 +26,7 @@ servirlas por HTTP:
 
 - **React 18 y Babel** se cargan desde unpkg.com, con `integrity`. Babel convierte el JSX en el navegador.
 - **Banner del Home (promociones y eventos):** es lo primero que se ve y ocupa una pantalla. Los anuncios se
-  editan en `PROMOS` de `components-top.jsx`; los artes están en `sitio/assets/promo-especial/` y
-  `sitio/assets/eventos/`. Sus botones abren Contacto con la sucursal, el motivo y el mensaje ya llenos (por la
+  editan en `PROMOS` de `components-top.jsx`; los artes están en `sitio/assets/promo-especial/`. Sus botones abren Contacto con la sucursal, el motivo y el mensaje ya llenos (por la
   dirección: `?sucursal=…&motivo=…&mensaje=…#formulario`).
 - **El mismo banner sin React:** `sitio/banner-promociones/` lo trae en HTML, CSS y JavaScript simples, para
   ponerlo en un sitio que no usa React. Las instrucciones están en su `README.md`.

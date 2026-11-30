@@ -4,10 +4,9 @@ Es el banner que va hasta arriba del Home, justo debajo del menú. Es el mismo q
 maqueta, pero hecho en HTML, CSS y JavaScript sin dependencias: no usa React, Babel, jQuery ni ninguna otra
 librería.
 
-- **Promoción especial:** 16 unidades en 10 modelos. Los artes pasan solos cada 2 segundos, con flechas,
+- **Promoción especial:** 15 unidades en 9 modelos de tractocamiones. Los artes pasan solos cada 2 segundos, con flechas,
   miniaturas y vista en grande.
-- **Eventos:** la Gran Feria de Seminuevos en León (25 y 26 de noviembre). Se queda 6 segundos.
-- **Botones:** abren Contacto con la sucursal, el motivo y el mensaje ya escritos.
+- **Botón «Me interesa esta unidad»:** abre Contacto con la sucursal, el motivo y el mensaje de la unidad ya escritos.
 
 Funciona en computadora y en celular, y cabe en una pantalla.
 
@@ -18,7 +17,7 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 | `index.html` | Página de muestra con el banner. |
 | `banner-promociones.css` | Estilos. Todos están bajo la clase `.stz-promo`, así que no afectan al resto del sitio y el sitio no los afecta. |
 | `banner-promociones.js` | Arma el banner y lo mueve. Textos, artes y la liga de Contacto están en la sección **CONFIGURACIÓN**, al inicio. |
-| `assets/` | Los 11 artes en WebP: 10 de Promoción especial y 1 de Eventos. |
+| `assets/` | Los 9 artes de Promoción especial, en WebP. |
 
 ## Cómo verlo
 
@@ -63,15 +62,14 @@ campos ya llenos.
 
 ## Botones y formulario de Contacto
 
-Los botones llevan a Contacto con estos datos en la dirección:
+El botón lleva a Contacto con estos datos en la dirección (ejemplo con la primera unidad):
 
 - **«Me interesa esta unidad»:** `?sucursal=Guadalajara Otero&motivo=Promoción especial&mensaje=Hola, quiero conocer más sobre la unidad Cascadia 2017 de Zapata Guadalajara Zapopan que está en promoción especial.#formulario`
-- **«Quiero asistir»:** `?sucursal=León&motivo=Gran Feria de Seminuevos#formulario`
 
 Para que el formulario llegue lleno:
 
-- El campo de sucursal tiene las opciones Guadalajara Otero, Tlalnepantla, Querétaro y León.
-- El campo de motivo tiene dos opciones nuevas: «Promoción especial» y «Gran Feria de Seminuevos».
+- El campo de sucursal tiene las opciones Guadalajara Otero, Tlalnepantla y Querétaro.
+- El campo de motivo tiene la opción «Promoción especial».
 - El bloque del formulario lleva `id="formulario"`.
 - Este script, en la página de Contacto, llena los campos. Cambien los `id` por los de su formulario:
 

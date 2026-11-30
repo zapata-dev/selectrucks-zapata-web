@@ -1866,7 +1866,7 @@
 .promo-car__arrow-icon--prev { display: inline-flex; transform: rotate(180deg); }
 
 /* Pestañas: verde lima de marca, muy visibles; la que se está viendo pasa a blanco */
-.promo-tabs { flex-shrink: 0; height: var(--tabs-h); display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; background: var(--black); }
+.promo-tabs { flex-shrink: 0; height: var(--tabs-h); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 10px; background: var(--black); }
 .promo-tab { position: relative; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-radius: 10px; background: var(--lime); color: var(--black); text-align: left; overflow: hidden; transition: background .25s ease, transform .2s ease, box-shadow .2s ease; }
 .promo-tab:hover { background: #e6ff4d; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(214,255,0,0.25); }
 .promo-tab.is-active { background: #ffc400; color: var(--black); box-shadow: 0 0 0 2px #ffe066, 0 10px 28px rgba(255,196,0,0.45); }
@@ -1956,7 +1956,8 @@
   .promo-gallery__zoom span { display: none; }
   .promo-car__nav { left: 8px; width: calc(100% - 16px); top: calc(var(--gpad) + var(--size) / 2 - 22px); }
   .promo-car__arrow { width: 44px; height: 44px; }
-  .promo-tabs { gap: 8px; padding: 8px; }
+  /* La esquina derecha queda libre para el botón flotante de WhatsApp */
+  .promo-tabs { gap: 8px; padding: 8px 76px 8px 8px; }
   .promo-tab { padding: 0 12px; gap: 8px; }
   .promo-tab__mark { display: none; }
   .promo-tab__label { font-size: 14px; }
