@@ -250,9 +250,59 @@
 }
 .rango__sel select:focus { outline: none; border-color: var(--red); }
 .rango__sel select option { background: var(--ink); color: var(--white); }
+
+/* Barra deslizable (precio) */
+.range__track {
+  position: relative;
+  height: 4px;
+  background: var(--ink);
+  margin: 14px 9px 10px;
+}
+.range__fill {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: var(--red);
+}
+.range__input {
+  position: absolute;
+  top: -10px;
+  left: -9px;
+  width: calc(100% + 18px);
+  height: 24px;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.range__input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px; height: 18px;
+  background: var(--white);
+  border: 2px solid var(--red);
+  cursor: pointer;
+  pointer-events: auto;
+  position: relative;
+  z-index: 2;
+}
+.range__input::-moz-range-thumb {
+  width: 18px; height: 18px;
+  background: var(--white);
+  border: 2px solid var(--red);
+  border-radius: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.range__input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(206,0,0,0.5); }
+
 @media (max-width: 900px) {
   .rango__pill { min-height: 44px; }
   .rango__sel select { height: 44px; font-size: 14px; }
+  .range__track { margin: 22px 14px 18px; }
+  .range__input { top: -20px; left: -14px; width: calc(100% + 28px); height: 44px; }
+  .range__input::-webkit-slider-thumb { width: 28px; height: 28px; }
+  .range__input::-moz-range-thumb { width: 28px; height: 28px; }
 }
 
 /* Apply button */

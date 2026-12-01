@@ -58,8 +58,9 @@ function CheckOpt({ checked, onChange, label, count, logo }) {
 }
 
 // ─── Filtros de rango: año, precio y kilometraje ─────────────────────────────
-// Cada uno tiene botones rápidos y dos listas «Desde / Hasta». Para cambiar los botones o los saltos de las
-// listas, edita RANGOS. Los límites salen del inventario, así que se ajustan solos cuando cambian las unidades.
+// Los tres tienen dos listas «Desde / Hasta». Año lleva además el botón «Cualquiera» y precio la barra
+// deslizable. Para cambiar los saltos de las listas (step), edita RANGOS. Los límites salen del inventario,
+// así que se ajustan solos cuando cambian las unidades.
 const kmNum = (s) => parseInt(String(s).replace(/[,]/g, ''), 10);
 const fmtMoney = (v) => '$' + v.toLocaleString('es-MX');
 const fmtKm = (v) => v.toLocaleString('es-MX') + ' km';
@@ -71,27 +72,16 @@ const RANGOS = {
   year: {
     title: 'Año del modelo', step: 1, format: (v) => String(v),
     min: Math.min(...datos((u) => u.year)), max: Math.max(...datos((u) => u.year)),
-    rapidos: [
-      { label: '2020 o más nuevo', desde: 2020 },
-      { label: '2017 o más nuevo', desde: 2017 },
-    ],
+    cualquiera: true,
   },
   price: {
-    title: 'Precio', step: 100000, format: fmtMoney,
-    min: bajar(Math.min(...datos((u) => u.price)), 100000), max: subir(Math.max(...datos((u) => u.price)), 100000),
-    rapidos: [
-      { label: 'Hasta $800 mil', hasta: 800000 },
-      { label: '$800 mil a $1.2 millones', desde: 800000, hasta: 1200000 },
-      { label: 'Más de $1.2 millones', desde: 1200000 },
-    ],
+    title: 'Precio', step: 50000, format: fmtMoney,
+    min: bajar(Math.min(...datos((u) => u.price)), 50000), max: subir(Math.max(...datos((u) => u.price)), 50000),
+    barra: true,
   },
   km: {
     title: 'Kilometraje', step: 50000, format: fmtKm,
     min: 0, max: subir(Math.max(...datos((u) => kmNum(u.km))), 50000),
-    rapidos: [
-      { label: 'Hasta 300 mil km', hasta: 300000 },
-      { label: 'Hasta 500 mil km', hasta: 500000 },
-    ],
   },
 };
 // Sin filtro: el rango completo
@@ -106,22 +96,30 @@ const enRango = (key, n, v) => {
 function RangePicker({ k, value, onChange }) {
   const r = RANGOS[k];
   const [lo, hi] = value;
-  const ajusta = (v) => Math.min(Math.max(v, r.min), r.max);
   const opciones = [];
   for (let v = r.min; v <= r.max; v += r.step) opciones.push(v);
-  const botones = [{ label: 'Cualquiera' }, ...r.rapidos];
+  const completo = lo === r.min && hi === r.max;
+  const loPct = ((lo - r.min) / (r.max - r.min)) * 100;
+  const hiPct = ((hi - r.min) / (r.max - r.min)) * 100;
   return (
     <div className="rango">
-      <div className="rango__rapidos">
-        {botones.map((b) => {
-          const v = [ajusta(b.desde ?? r.min), ajusta(b.hasta ?? r.max)];
-          const on = v[0] === lo && v[1] === hi;
-          return (
-            <button type="button" key={b.label} className={`rango__pill ${on ? 'is-on' : ''}`}
-              aria-pressed={on} onClick={() => onChange(v)}>{b.label}</button>
-          );
-        })}
-      </div>
+      {r.cualquiera && (
+        <div className="rango__rapidos">
+          <button type="button" className={`rango__pill ${completo ? 'is-on' : ''}`}
+            aria-pressed={completo} onClick={() => onChange([r.min, r.max])}>Cualquiera</button>
+        </div>
+      )}
+      {r.barra && (
+        <div className="range__track rango__barra">
+          <div className="range__fill" style={{ left: loPct + '%', right: (100 - hiPct) + '%' }}></div>
+          <input type="range" className="range__input" min={r.min} max={r.max} step={r.step} value={lo}
+            aria-label={`${r.title} mínimo`}
+            onChange={(e) => onChange([Math.min(+e.target.value, hi), hi])} />
+          <input type="range" className="range__input" min={r.min} max={r.max} step={r.step} value={hi}
+            aria-label={`${r.title} máximo`}
+            onChange={(e) => onChange([lo, Math.max(+e.target.value, lo)])} />
+        </div>
+      )}
       <div className="rango__selects">
         <label className="rango__sel">
           <span>Desde</span>
@@ -168,13 +166,21 @@ function FiltersPanel({ filters, setFilters, onClose, mobileOpen, onApply, resul
         </div>
       </div>
 
-      {/* Orden: año, precio y kilometraje primero; luego marca, tipo y sucursal */}
+      {/* Orden: año, precio y kilometraje primero; luego tipo de unidad, marca y sucursal */}
       {['year', 'price', 'km'].map((k) => (
         <FilterGroup key={k} title={RANGOS[k].title}>
           <RangePicker k={k} value={filters[k] || rangoCompleto(k)}
             onChange={(v) => setFilters({ ...filters, [k]: v })} />
         </FilterGroup>
       ))}
+
+      <FilterGroup title="Tipo de unidad">
+        {TYPES.map(t => (
+          <CheckOpt key={t} label={t} count={typeCounts[t] || 0}
+            checked={(filters.type || []).includes(t)}
+            onChange={() => toggle('type', t)} />
+        ))}
+      </FilterGroup>
 
       <FilterGroup title="Marca">
         {BRANDS.map(b => {
@@ -186,14 +192,6 @@ function FiltersPanel({ filters, setFilters, onClose, mobileOpen, onApply, resul
               logo={`assets/logos/${slug}.png`} />
           );
         })}
-      </FilterGroup>
-
-      <FilterGroup title="Tipo de unidad">
-        {TYPES.map(t => (
-          <CheckOpt key={t} label={t} count={typeCounts[t] || 0}
-            checked={(filters.type || []).includes(t)}
-            onChange={() => toggle('type', t)} />
-        ))}
       </FilterGroup>
 
       <FilterGroup title="Sucursal">
