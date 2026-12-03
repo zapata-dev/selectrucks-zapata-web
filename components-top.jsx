@@ -106,7 +106,8 @@ function Navbar({ onContact, onBranch }) {
 
 // ─────────────────────────────────────────────────────────── Promociones
 // Carrusel de promociones y eventos. Para publicar un anuncio, edita PROMOS.
-// type: 'promo' (rojo) · 'evento' (lima) · 'anuncio' (blanco) · tab: nombre de su pestaña
+// type: 'promo' (rojo) · 'evento' (lima) · 'anuncio' (blanco) · 'navidad' (escena animada) · tab: nombre de su pestaña
+// delay: cuánto dura en pantalla un anuncio de un solo arte (milisegundos)
 // Un anuncio con `gallery` muestra sus artes completos (con miniaturas si son varios) y se pueden ampliar.
 // branch: la sucursal como la dice el arte · form: su nombre en el formulario de Contacto, solo si es distinto.
 // Las de Zapopan van a «Guadalajara Otero», para que el prospecto le llegue a un vendedor de Zapopan
@@ -127,13 +128,15 @@ const PROMOS = [
   {
     type: 'promo',
     tab: 'Promoción especial',
+    tabShort: 'Promo',
     tabSub: 'Precio especial',
     label: 'Promoción especial',
     gallery: PROMO_ESPECIAL,
     // Unidades disponibles: algunos modelos tienen más de una, así que no es el número de artes
-    count: 15,
+    count: 7,
     countLabel: 'unidades en precio especial',
-    desc: `${PROMO_ESPECIAL.length} modelos de tractocamiones en ${new Set(PROMO_ESPECIAL.map((a) => a.branch)).size} sucursales.`,
+    // Cartel del remate: al aparecer, el número baja de «from» a «to»
+    remate: { from: 16, to: 7, kicker: '¡Se están yendo!' },
     text: 'Hasta agotar existencias',
     cta: 'Me interesa esta unidad',
     // Contacto con la sucursal, el motivo y un mensaje de la unidad del arte actual
@@ -143,10 +146,244 @@ const PROMOS = [
       mensaje: `Hola, quiero conocer más sobre la unidad ${a.name} de Zapata ${a.branch} que está en promoción especial.`,
     }).toString() + '#formulario',
   },
+  {
+    // Banner navideño: escena animada (un tracto jala el trineo de Santa) y cuenta regresiva a Navidad
+    type: 'navidad',
+    tab: 'Navidad',
+    tabSub: () => {
+      const c = cuentaNavidad(new Date());
+      return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.d} ${c.d === 1 ? 'día' : 'días'}`;
+    },
+    badge: () => { const c = cuentaNavidad(new Date()); return c.hoy ? null : c.d; },
+    label: 'Diciembre en SelecTrucks Zapata',
+    title: '¡Ya es mes navideño!',
+    text: 'Este año Santa cambió los renos por un tracto.',
+    delay: 12000,
+    cta: 'Ver unidades disponibles',
+    href: 'Selectrucks%20Zapata%20-%20Inventario.html',
+  },
 ];
 const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
+
+// ─── Cartel del remate: «16» tachado que cae a un «7» gigante ──────────────
+const REMATE_BURST = Array.from({ length: 36 }, (_, i) => {
+  const a = (Math.PI * 2 * i) / 36;
+  const r = i % 2 ? 41 : 50;
+  return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+
+function RemateCartel({ r, active, reduced }) {
+  const [n, setN] = React.useState(r.to);
+  const [landed, setLanded] = React.useState(true);
+  React.useEffect(() => {
+    if (!active || reduced) { setN(r.to); setLanded(true); return undefined; }
+    // Arranca en «from» y baja de uno en uno hasta «to»
+    let v = r.from;
+    setN(v); setLanded(false);
+    let t = setTimeout(function tick() {
+      v -= 1; setN(v);
+      if (v > r.to) t = setTimeout(tick, 95);
+      else setLanded(true);
+    }, 650);
+    return () => clearTimeout(t);
+  }, [active]);
+  return (
+    <div className={`remate ${landed ? 'is-landed' : ''}`}>
+      <p className="remate__kicker">{r.kicker}</p>
+      <div className="remate__row" aria-hidden="true">
+        <span className="remate__from">{r.from}</span>
+        <svg className="remate__arrow" viewBox="0 0 64 44" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M4 8 Q22 44 54 26" /><path d="M40 20 L55 25 L48 39" />
+        </svg>
+        <span className="remate__to">
+          <svg className="remate__burst" viewBox="0 0 100 100"><polygon points={REMATE_BURST} /></svg>
+          <b>{n}</b>
+          <small>unidades</small>
+        </span>
+      </div>
+      <p className="remate__caption">
+        Pasamos de {r.from} unidades disponibles a <strong>solo {r.to}</strong> en precio especial.
+      </p>
+    </div>
+  );
+}
+
+// ─── Navidad: cuenta regresiva, tracto con el trineo de Santa y escena ──────
+// Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
+function cuentaNavidad(now) {
+  if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, d: 0, h: 0, m: 0, s: 0 };
+  let meta = new Date(now.getFullYear(), 11, 25);
+  if (now >= meta) meta = new Date(now.getFullYear() + 1, 11, 25);
+  let t = Math.max(0, Math.floor((meta - now) / 1000));
+  const d = Math.floor(t / 86400); t -= d * 86400;
+  const h = Math.floor(t / 3600); t -= h * 3600;
+  const m = Math.floor(t / 60);
+  return { hoy: false, d, h, m, s: t - m * 60 };
+}
+
+const Copo = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" />
+  </svg>
+);
+
+function CuentaRegresiva() {
+  const [c, setC] = React.useState(() => cuentaNavidad(new Date()));
+  React.useEffect(() => {
+    const t = setInterval(() => setC(cuentaNavidad(new Date())), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (c.hoy) return <p className="navidad__hoy">¡Feliz Navidad!</p>;
+  const cajas = [[c.d, c.d === 1 ? 'día' : 'días'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']];
+  return (
+    <div className="navidad__cuenta" role="timer" aria-label={`Faltan ${c.d} días para Navidad`}>
+      <p className="navidad__cuenta-title">Cuenta regresiva para Navidad</p>
+      <div className="navidad__regalos" aria-hidden="true">
+        {cajas.map(([v, l], i) => (
+          <div key={l} className={`navidad__regalo navidad__regalo--${i}`}>
+            <svg className="navidad__lazo" viewBox="0 0 48 22">
+              <path d="M24 14 C14 2 4 4 6 12 C8 18 18 17 24 14 Z" />
+              <path d="M24 14 C34 2 44 4 42 12 C40 18 30 17 24 14 Z" />
+              <circle cx="24" cy="14" r="4" />
+            </svg>
+            <strong>{pad2(v)}</strong>
+            <span>{l}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Dibujo: un tracto (a la derecha) jala el trineo de Santa (a la izquierda); avanzan hacia la derecha
+function TractoSanta() {
+  const rueda = (cx) => (
+    <g className="ts-rueda" key={cx}>
+      <circle cx={cx} cy="164" r="18" fill="#141414" />
+      <circle cx={cx} cy="164" r="9" fill="#a3acb5" />
+      <path d={`M${cx - 9} 164 H${cx + 9} M${cx} 155 V173`} stroke="#5b636b" strokeWidth="2.5" />
+    </g>
+  );
+  const focos = ['#ff3b3b', '#ffd54a', '#36d27a', '#4aa8ff', '#ff3b3b', '#ffd54a', '#36d27a'];
+  return (
+    <svg className="ts" viewBox="0 0 660 200" overflow="visible">
+      <defs>
+        <linearGradient id="ts-luz" x1="0" x2="1">
+          <stop offset="0" stopColor="#fff6b0" stopOpacity="0.75" />
+          <stop offset="1" stopColor="#fff6b0" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {/* Trineo de Santa */}
+      <g className="ts-trineo">
+        <g className="ts-chispas" fill="#ffd54a">
+          <circle cx="12" cy="120" r="3" /><circle cx="-6" cy="138" r="2.4" /><circle cx="4" cy="100" r="2" /><circle cx="-18" cy="112" r="1.8" />
+        </g>
+        <path d="M46 106 C30 98 30 66 52 60 C62 54 76 58 78 70 C88 84 84 102 72 108 Z" fill="#8a5a2b" />
+        <rect x="44" y="44" width="20" height="20" rx="2" fill="#1f9d55" />
+        <rect x="52" y="44" width="4" height="20" fill="#ffd54a" />
+        <rect x="64" y="50" width="16" height="16" rx="2" fill="#2f7de1" transform="rotate(12 72 58)" />
+        <rect x="70" y="50" width="4" height="16" fill="#fff" transform="rotate(12 72 58)" />
+        {/* Santa */}
+        <ellipse cx="140" cy="98" rx="30" ry="26" fill="#d4142a" />
+        <rect x="111" y="94" width="58" height="8" fill="#1a1a1a" />
+        <rect x="134" y="93" width="11" height="10" fill="none" stroke="#ffd54a" strokeWidth="2.2" />
+        <path d="M160 88 Q180 84 192 92" stroke="#d4142a" strokeWidth="12" strokeLinecap="round" fill="none" />
+        <circle cx="194" cy="93" r="7" fill="#1a1a1a" />
+        <circle cx="146" cy="58" r="15" fill="#f6c9a4" />
+        <path d="M130 60 Q132 86 146 88 Q162 86 162 60 Q154 68 146 66 Q138 68 130 60 Z" fill="#fff" />
+        <circle cx="153" cy="60" r="3.6" fill="#e88b7a" />
+        <circle cx="151" cy="53" r="1.9" fill="#222" />
+        <path d="M132 48 Q135 30 151 29 Q166 29 163 47 Z" fill="#d4142a" />
+        <path d="M140 33 Q124 24 113 37" stroke="#d4142a" strokeWidth="9" strokeLinecap="round" fill="none" />
+        <circle cx="111" cy="39" r="6.5" fill="#fff" />
+        <rect x="128" y="44" width="39" height="9" rx="4.5" fill="#fff" />
+        {/* Caja del trineo */}
+        <path d="M36 150 L30 98 Q30 88 40 90 L72 100 L204 104 Q224 104 232 88 Q238 76 246 82 Q252 88 244 104 L234 150 Z" fill="#c8102e" stroke="#ffd54a" strokeWidth="4" strokeLinejoin="round" />
+        <path d="M62 132 q20 -14 40 0 t40 0 t40 0" stroke="#ffd54a" strokeWidth="3" fill="none" strokeLinecap="round" />
+        <path d="M70 150 V174 M206 150 V174" stroke="#ffd54a" strokeWidth="5" />
+        <path d="M22 160 q0 14 16 14 H234 q24 0 26 -22 q2 -12 -10 -12" fill="none" stroke="#ffd54a" strokeWidth="6" strokeLinecap="round" />
+      </g>
+      {/* Riendas de Santa y cadena al tracto */}
+      <path d="M198 92 Q360 52 512 96" stroke="#ffd54a" strokeWidth="2.5" fill="none" />
+      <path d="M244 140 L300 148" stroke="#cfd6dd" strokeWidth="4" strokeDasharray="7 4" />
+      {/* Tracto */}
+      <g className="ts-tracto">
+        <path d="M640 120 L740 96 L740 172 Z" fill="url(#ts-luz)" />
+        <g className="ts-humo" fill="#e9eef3">
+          <circle cx="470" cy="26" r="7" /><circle cx="462" cy="14" r="9" /><circle cx="452" cy="0" r="11" />
+        </g>
+        <rect x="466" y="32" width="7" height="74" rx="3" fill="#c9d1d9" />
+        <rect x="292" y="146" width="344" height="12" rx="3" fill="#2a2a2a" />
+        <rect x="296" y="137" width="92" height="10" rx="2" fill="#3a3a3a" />
+        <path d="M398 150 V78 Q398 60 416 60 H488 V150 Z" fill="#ce0000" />
+        <path d="M416 60 Q440 44 488 44 V60 Z" fill="#a80000" />
+        <text x="405" y="113" fontFamily="'League Spartan', sans-serif" fontWeight="800" fontSize="12.5" fill="#fff" letterSpacing="0.5">ZAPATA ///</text>
+        <path d="M488 150 V44 Q522 44 536 70 L550 104 V150 Z" fill="#e01010" />
+        <path d="M502 56 Q522 56 532 74 L542 100 H502 Z" fill="#9fd3ff" stroke="#1a1a1a" strokeWidth="3" strokeLinejoin="round" />
+        <path d="M510 64 L520 64 L512 90" stroke="#ffffff" strokeOpacity="0.6" strokeWidth="3" fill="none" />
+        <path d="M494 112 H546" stroke="#a80000" strokeWidth="2" />
+        <path d="M548 104 Q602 100 628 112 Q638 118 638 130 V150 H548 Z" fill="#ce0000" />
+        <rect x="630" y="116" width="10" height="32" rx="2" fill="#d9dee3" />
+        <ellipse cx="628" cy="124" rx="6" ry="4" fill="#fff6b0" />
+        <rect x="620" y="148" width="26" height="9" rx="3" fill="#d9dee3" />
+        <rect x="490" y="132" width="44" height="16" rx="8" fill="#d9dee3" />
+        <circle cx="592" cy="126" r="9" fill="none" stroke="#1f9d55" strokeWidth="5" />
+        <path d="M586 134 L592 128 L598 134 Z" fill="#d4142a" />
+        {focos.map((c, i) => (
+          <circle key={i} className="ts-foco" cx={406 + i * 12} cy="62" r="3.6" fill={c} style={{ animationDelay: `${(i % 3) * 0.25}s` }} />
+        ))}
+        {/* Gorro de Santa en el techo de la cabina */}
+        <path d="M492 44 Q500 20 522 22 Q534 26 532 44 Z" fill="#d4142a" />
+        <path d="M502 26 Q490 16 480 26" stroke="#d4142a" strokeWidth="8" strokeLinecap="round" fill="none" />
+        <circle cx="478" cy="28" r="6" fill="#fff" />
+        <rect x="488" y="40" width="48" height="8" rx="4" fill="#fff" />
+        {[330, 374, 596].map(rueda)}
+      </g>
+    </svg>
+  );
+}
+
+function NavidadSlide({ p, on }) {
+  // Copos con posiciones fijas (se ven aleatorios, pero no cambian al volver a dibujar)
+  const copos = React.useMemo(() => Array.from({ length: 42 }, (_, i) => ({
+    left: (i * 37 + 11) % 100,
+    size: 3 + ((i * 7) % 5),
+    dur: 7 + ((i * 13) % 7),
+    delay: -((i * 29) % 13),
+  })), []);
+  return (
+    <div className="navidad">
+      <div className="navidad__marco">
+        <div className="navidad__foquitos" aria-hidden="true">
+          {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 4) * 0.35}s` }} />)}
+        </div>
+        <div className="navidad__nieve" aria-hidden="true">
+          {copos.map((c, i) => (
+            <span key={i} style={{ left: c.left + '%', width: c.size, height: c.size, animationDuration: c.dur + 's', animationDelay: c.delay + 's' }} />
+          ))}
+        </div>
+        <div className="navidad__contenido">
+          <div className="navidad__texto">
+            <span className="navidad__tag"><Copo /> {p.label}</span>
+            <h3 className="navidad__titulo">{p.title.replace(' navideño!', '')} <em>navideño!</em></h3>
+            <p className="navidad__sub">{p.text}</p>
+            <a className="btn navidad__cta" href={p.href} tabIndex={on ? 0 : -1}>{p.cta} <Icon.Arrow /></a>
+          </div>
+          <CuentaRegresiva />
+        </div>
+        <div className="navidad__escena" aria-hidden="true">
+          <div className="navidad__luna" />
+          <div className="navidad__pinos navidad__pinos--lejos" />
+          <div className="navidad__pinos" />
+          <div className="navidad__camino" />
+          {on && <div className="navidad__convoy"><TractoSanta /></div>}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function PromoGallery({ items, current, active, onSelect, onZoom }) {
   const thumbsRef = React.useRef(null);
@@ -266,7 +503,7 @@ function PromoBanner() {
 
   React.useEffect(() => {
     if (paused || reduced || zoom) return;
-    const t = setTimeout(() => step(1), arts > 1 ? PROMO_ART_DELAY : PROMO_DELAY);
+    const t = setTimeout(() => step(1), arts > 1 ? PROMO_ART_DELAY : (PROMOS[index].delay || PROMO_DELAY));
     return () => clearTimeout(t);
   }, [index, art, paused, run, reduced, zoom]);
 
@@ -321,6 +558,7 @@ function PromoBanner() {
                     className={`promo-slide promo-slide--${p.type} ${p.gallery ? 'promo-slide--gallery' : ''} ${on ? 'is-active' : ''}`}
                     aria-hidden={!on}
                   >
+                    {p.type === 'navidad' ? <NavidadSlide p={p} on={on} /> : (<>
                     <div className="promo-slide__media">
                       {p.gallery
                         ? <PromoGallery items={p.gallery} current={pos} active={on} onSelect={pickArt} onZoom={() => setZoom(true)} />
@@ -328,13 +566,15 @@ function PromoBanner() {
                     </div>
                     <div className="promo-slide__panel">
                       <div className="promo-slide__body">
-                        <span className="promo-slide__tag">{p.label}</span>
+                        <span className={`promo-slide__tag ${p.remate ? 'promo-slide__tag--remate' : ''}`}>{p.label}</span>
                         {p.countLabel ? (
                           <>
-                            <h3 className="promo-slide__headline">
-                              <strong>{p.count || p.gallery.length}</strong> {p.countLabel}
-                            </h3>
-                            <p className="promo-slide__desc">{p.desc}</p>
+                            {p.remate ? <RemateCartel r={p.remate} active={on} reduced={reduced} /> : (<>
+                              <h3 className="promo-slide__headline">
+                                <strong>{p.count || p.gallery.length}</strong> {p.countLabel}
+                              </h3>
+                              <p className="promo-slide__desc">{p.desc}</p>
+                            </>)}
                             <p className="promo-slide__stock"><span className="promo-slide__pulse" aria-hidden="true" />{p.text}</p>
                           </>
                         ) : (
@@ -365,6 +605,7 @@ function PromoBanner() {
                         </a>
                       </div>
                     </div>
+                    </>)}
                   </article>
                 );
               })}
@@ -384,6 +625,8 @@ function PromoBanner() {
             {PROMOS.map((p, i) => {
               const on = i === index;
               const n = p.gallery ? p.gallery.length : 1;
+              const sub = typeof p.tabSub === 'function' ? p.tabSub() : p.tabSub;
+              const badge = p.badge ? p.badge() : (p.countLabel ? (p.count || p.gallery.length) : null);
               return (
                 <button
                   key={p.tab}
@@ -398,11 +641,13 @@ function PromoBanner() {
                 >
                   <span className="promo-tab__mark" aria-hidden="true" />
                   <span className="promo-tab__text">
-                    <span className="promo-tab__label">{p.tab}</span>
-                    <span className="promo-tab__sub">{p.tabSub}</span>
+                    <span className="promo-tab__label">
+                      {p.tabShort ? <><span className="promo-tab__largo">{p.tab}</span><span className="promo-tab__corto">{p.tabShort}</span></> : p.tab}
+                    </span>
+                    <span className="promo-tab__sub">{sub}</span>
                   </span>
-                  {p.countLabel && <span className="promo-tab__badge" aria-label={`${p.count || p.gallery.length} unidades`}>{p.count || p.gallery.length}</span>}
-                  <span className="promo-tab__go" aria-hidden="true"><Icon.Arrow /></span>
+                  {badge != null && <span className="promo-tab__badge" aria-label={p.countLabel ? `${badge} unidades` : `${badge} días`}>{badge}</span>}
+                  <span className="promo-tab__go" aria-hidden="true">{p.type === 'navidad' ? <Copo /> : <Icon.Arrow />}</span>
                   <span className="promo-tab__bar" aria-hidden="true">
                     {on && (
                       <span
@@ -410,7 +655,7 @@ function PromoBanner() {
                         style={{
                           '--from': art / n,
                           '--to': (art + 1) / n,
-                          animationDuration: (n > 1 ? PROMO_ART_DELAY : PROMO_DELAY) + 'ms',
+                          animationDuration: (n > 1 ? PROMO_ART_DELAY : (p.delay || PROMO_DELAY)) + 'ms',
                         }}
                       />
                     )}

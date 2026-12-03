@@ -1981,3 +1981,177 @@
 @media (max-width: 820px) {
   .promo-slide__legal { max-width: none; font-size: 10.5px; line-height: 1.35; }
 }
+
+/* ─── Cartel del remate: «16» tachado que cae a un «7» gigante ─────────── */
+.remate { --burst: clamp(132px, min(13vw, 22vh), 196px); display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, 1.2vh, 12px); }
+.remate__kicker { display: inline-block; padding: 7px 12px 6px; background: #ffd400; color: var(--black); font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(16px, min(1.5vw, 2.6vh), 22px); letter-spacing: 0.04em; text-transform: uppercase; line-height: 1; transform: rotate(-3deg); box-shadow: 4px 4px 0 var(--black); }
+.remate__row { display: flex; align-items: center; gap: clamp(4px, 0.8vw, 12px); }
+.remate__from { position: relative; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: calc(var(--burst) * 0.42); line-height: 1; letter-spacing: -0.03em; color: rgba(255,255,255,0.62); }
+/* La raya que tacha el 16 */
+.remate__from::after { content: ''; position: absolute; left: -8%; right: -8%; top: 46%; height: 0.14em; background: var(--black); border-radius: 3px; transform: rotate(-14deg) scaleX(0); transform-origin: left center; }
+.promo-slide.is-active .remate__from::after { animation: remate-tacha .35s .25s cubic-bezier(.6,0,.4,1) forwards; }
+.remate__arrow { width: calc(var(--burst) * 0.3); height: auto; flex-shrink: 0; color: var(--white); }
+.promo-slide.is-active .remate__arrow { animation: remate-flecha 1.2s ease-in-out infinite; }
+.remate__to { position: relative; width: var(--burst); height: var(--burst); flex-shrink: 0; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; color: var(--black); }
+.remate__burst { position: absolute; inset: 0; width: 100%; height: 100%; fill: #ffd400; filter: drop-shadow(5px 6px 0 var(--black)); animation: remate-gira 18s linear infinite; }
+.remate__to b { position: relative; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: calc(var(--burst) * 0.56); line-height: 0.8; letter-spacing: -0.04em; margin-top: 0.06em; }
+.remate__to small { position: relative; margin-top: 2px; font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: calc(var(--burst) * 0.085); letter-spacing: 0.12em; text-transform: uppercase; }
+.remate.is-landed .remate__to b { animation: remate-sello .5s cubic-bezier(.2,1.7,.4,1); }
+.remate__caption { max-width: 30ch; font-size: clamp(15px, min(1.2vw, 2.3vh), 18px); font-weight: 500; line-height: 1.4; }
+.remate__caption strong { font-weight: 800; color: #ffd400; }
+@keyframes remate-tacha { to { transform: rotate(-14deg) scaleX(1); } }
+@keyframes remate-flecha { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+@keyframes remate-gira { to { transform: rotate(360deg); } }
+@keyframes remate-sello { 0% { transform: scale(1.9) rotate(-12deg); opacity: 0.2; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+
+/* ─── Navidad: pestaña y escena ───────────────────────────────────────── */
+.promo-tab--navidad { background: #0f6b35; color: var(--white); }
+.promo-tab--navidad:hover { background: #148a45; box-shadow: 0 8px 20px rgba(20,138,69,0.35); }
+.promo-tab--navidad.is-active { background: #c8102e; color: var(--white); box-shadow: 0 0 0 2px #ffd54a, 0 10px 28px rgba(200,16,46,0.5); }
+.promo-tab--navidad.is-active:hover { background: #d81a38; }
+.promo-tab--navidad .promo-tab__mark { background: repeating-linear-gradient(180deg, #fff 0 5px, #c8102e 5px 10px); }
+.promo-tab--navidad.is-active .promo-tab__mark { background: repeating-linear-gradient(180deg, #fff 0 5px, #0f6b35 5px 10px); }
+.promo-tab--navidad .promo-tab__badge, .promo-tab--navidad.is-active .promo-tab__badge { background: #ffd54a; color: var(--black); }
+.promo-tab--navidad .promo-tab__go, .promo-tab--navidad.is-active .promo-tab__go { background: var(--white); color: #c8102e; }
+.promo-tab--navidad .promo-tab__bar span { background: #ffd54a; }
+
+/* El marco del banner cambia: brillo dorado y sin flechas (se navega con las pestañas) */
+.promo-stage--navidad { border-color: rgba(255,213,74,0.55); box-shadow: 0 0 0 1px rgba(255,213,74,0.25), 0 30px 70px rgba(0,0,0,0.5), 0 0 60px rgba(255,213,74,0.18); }
+.promo-stage--navidad .promo-car__nav { display: none; }
+
+/* Marco de bastón de caramelo que se mueve */
+.promo-slide--navidad { display: block; padding: 10px; background: repeating-linear-gradient(-45deg, #d6152d 0 14px, #ffffff 14px 28px); background-size: 39.6px 39.6px; }
+.promo-slide--navidad.is-active { animation: navidad-baston 1.6s linear infinite; }
+@keyframes navidad-baston { to { background-position: 39.6px 0; } }
+
+.navidad { height: 100%; }
+.navidad__marco { position: relative; height: 100%; overflow: hidden; border-radius: 10px; display: flex; flex-direction: column; color: var(--white); background: radial-gradient(ellipse at 72% 0%, #1f4f8f 0%, #0e2a55 42%, #071631 100%); }
+/* Estrellas */
+.navidad__marco::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.8; background-image: radial-gradient(1.5px 1.5px at 8% 22%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 23% 9%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 41% 30%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 57% 14%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 66% 38%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 26%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 94% 8%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 33% 46%, #fff 50%, transparent 51%); animation: navidad-brillo 3s ease-in-out infinite alternate; }
+@keyframes navidad-brillo { from { opacity: 0.45; } to { opacity: 0.95; } }
+
+/* Tira de foquitos arriba */
+.navidad__foquitos { position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: 30px; display: flex; justify-content: space-around; padding: 0 10px; background: linear-gradient(#173b23, #173b23) 0 5px / 100% 2px no-repeat; }
+.navidad__foquitos i { position: relative; width: 10px; height: 15px; margin-top: 7px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: #ff3b3b; box-shadow: 0 0 10px 2px currentColor; color: #ff3b3b; animation: navidad-foco 1.4s ease-in-out infinite alternate; }
+.navidad__foquitos i::before { content: ''; position: absolute; top: -4px; left: 2px; width: 6px; height: 5px; border-radius: 1px; background: #2e3b33; }
+.navidad__foquitos i:nth-child(4n+2) { background: #ffd54a; color: #ffd54a; }
+.navidad__foquitos i:nth-child(4n+3) { background: #36d27a; color: #36d27a; }
+.navidad__foquitos i:nth-child(4n+4) { background: #4aa8ff; color: #4aa8ff; }
+.navidad__foquitos i:nth-child(odd) { transform: rotate(-12deg); }
+.navidad__foquitos i:nth-child(even) { transform: rotate(10deg); }
+@keyframes navidad-foco { from { opacity: 0.35; box-shadow: 0 0 2px 0 currentColor; } to { opacity: 1; box-shadow: 0 0 14px 3px currentColor; } }
+
+/* Nieve */
+.navidad__nieve { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.navidad__nieve span { position: absolute; top: -10px; border-radius: 50%; background: #fff; opacity: 0.85; animation-name: navidad-copo, navidad-vaiven; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite; animation-direction: normal, alternate; }
+@keyframes navidad-copo { from { top: -10px; } to { top: 104%; } }
+@keyframes navidad-vaiven { from { transform: translateX(-8px); } to { transform: translateX(10px); } }
+
+/* La luna sale detrás de los pinos */
+.navidad__luna { position: absolute; right: 9%; bottom: 52%; width: clamp(54px, 6vw, 96px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fffbe8, #f3e3a6 70%); box-shadow: 0 0 40px 10px rgba(255,240,180,0.35); opacity: 0.9; }
+/* Pestañas: nombre corto solo en celular */
+.promo-tab__corto { display: none; }
+
+.navidad__contenido { position: relative; z-index: 2; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: clamp(20px, 3vw, 56px); padding: clamp(40px, 6vh, 60px) clamp(24px, 4vw, 64px) 8px; }
+.navidad__texto { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(10px, 2vh, 20px); }
+.navidad__tag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 7px; background: #c8102e; color: var(--white); font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1; border-radius: 4px; }
+.navidad__titulo { font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(36px, min(4.4vw, 7.6vh), 82px); line-height: 0.95; letter-spacing: -0.01em; text-transform: uppercase; text-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.navidad__titulo em { display: inline-block; font-style: normal; color: #ffd54a; text-shadow: 0 0 22px rgba(255,213,74,0.55), 0 4px 0 #8a5a00; transform-origin: 50% 70%; animation: navidad-baile 2.4s ease-in-out infinite; }
+@keyframes navidad-baile { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) scale(1.03); } }
+.navidad__sub { max-width: 34ch; font-size: clamp(15px, min(1.3vw, 2.4vh), 20px); font-weight: 500; line-height: 1.45; color: rgba(255,255,255,0.88); }
+.navidad__cta { min-height: 52px; padding: 0 24px; gap: 14px; background: #ffd54a; color: var(--black); font-size: 15px; letter-spacing: 0.1em; clip-path: none; border-radius: 6px; box-shadow: 0 6px 0 #a87b00; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.navidad__cta:hover { background: var(--white); transform: translateY(-2px); box-shadow: 0 8px 0 #a87b00; }
+.navidad__cta svg { width: 16px; height: 16px; }
+
+/* Cuenta regresiva en cajas de regalo */
+.navidad__cuenta { display: flex; flex-direction: column; gap: 14px; }
+.navidad__cuenta-title { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #ffd54a; }
+.navidad__regalos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
+.navidad__regalo { --c: #c8102e; position: relative; display: flex; flex-direction: column; align-items: center; padding: clamp(22px, 3vh, 30px) 6px clamp(10px, 1.6vh, 14px); border-radius: 8px; background: var(--c); box-shadow: inset 0 -8px 0 rgba(0,0,0,0.18), 0 12px 24px rgba(0,0,0,0.35); }
+/* Tapa con listón */
+.navidad__regalo::before { content: ''; position: absolute; left: -4px; right: -4px; top: 0; height: 14px; border-radius: 6px 6px 3px 3px; background: linear-gradient(90deg, transparent 43%, #ffd54a 43% 57%, transparent 57%), linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)), var(--c); box-shadow: inset 0 -3px 0 rgba(0,0,0,0.25); }
+.navidad__regalo--1 { --c: #0f6b35; }
+.navidad__regalo--2 { --c: #1d5fbf; }
+.navidad__regalo--3 { --c: #7b2bbf; }
+.navidad__lazo { position: absolute; top: -15px; left: 50%; width: 44px; height: 20px; margin-left: -22px; fill: #ffd54a; filter: drop-shadow(0 2px 0 rgba(0,0,0,0.25)); }
+.navidad__regalo strong { font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(32px, min(3.6vw, 6.4vh), 64px); line-height: 1; letter-spacing: -0.02em; font-feature-settings: 'tnum' 1; }
+.navidad__regalo span { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.9; }
+.navidad__regalo--0 strong { color: #ffd54a; }
+.navidad__hoy { font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(40px, 5vw, 80px); color: #ffd54a; text-transform: uppercase; }
+
+/* Escena de abajo: pinos, camino nevado y el tracto con el trineo */
+.navidad__escena { position: relative; z-index: 2; flex: 0 0 clamp(150px, 36%, 280px); container-type: inline-size; }
+.navidad__pinos { position: absolute; left: 0; right: 0; bottom: 30%; height: 70%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cpath d='M30 4 L52 40 H42 L60 70 H46 L64 98 H-4 L14 70 H0 L18 40 H8 Z' fill='%23123a28'/%3E%3Cpath d='M92 22 L108 50 H100 L114 76 H104 L118 98 H66 L80 76 H70 L84 50 H76 Z' fill='%23164a32'/%3E%3C/svg%3E") repeat-x left bottom / auto 100%; }
+.navidad__pinos--lejos { bottom: 34%; height: 58%; opacity: 0.55; background-position: 60px bottom; filter: brightness(0.8); }
+.navidad__camino { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; background: linear-gradient(180deg, #f4f8ff 0%, #d9e6f7 60%, #c3d4ee 100%); border-top-left-radius: 50% 18px; border-top-right-radius: 50% 18px; box-shadow: 0 -6px 18px rgba(255,255,255,0.25); }
+.navidad__camino::after { content: ''; position: absolute; left: 0; right: 0; top: 48%; height: 3px; background: repeating-linear-gradient(90deg, rgba(120,140,170,0.55) 0 26px, transparent 26px 52px); }
+.navidad__convoy { position: absolute; z-index: 2; left: 0; bottom: 12%; height: clamp(84px, 62%, 180px); aspect-ratio: 660 / 200; animation: navidad-cruza 11s linear infinite; }
+.navidad__convoy .ts { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes navidad-cruza { from { transform: translateX(-110%); } to { transform: translateX(calc(100cqw + 20%)); } }
+.ts-rueda { transform-box: fill-box; transform-origin: center; animation: ts-giro .55s linear infinite; }
+@keyframes ts-giro { to { transform: rotate(360deg); } }
+.ts-trineo { transform-box: fill-box; transform-origin: center bottom; animation: ts-bote .45s ease-in-out infinite alternate; }
+@keyframes ts-bote { to { transform: translateY(-4px) rotate(-1deg); } }
+.ts-tracto { animation: ts-motor .25s ease-in-out infinite alternate; }
+@keyframes ts-motor { to { transform: translateY(-1.5px); } }
+.ts-humo circle { transform-box: fill-box; transform-origin: center; animation: ts-humo 1.4s ease-out infinite; }
+.ts-humo circle:nth-child(2) { animation-delay: .45s; }
+.ts-humo circle:nth-child(3) { animation-delay: .9s; }
+@keyframes ts-humo { 0% { transform: translate(0, 10px) scale(0.4); opacity: 0.9; } 100% { transform: translate(-30px, -20px) scale(1.4); opacity: 0; } }
+.ts-foco { animation: ts-foco .8s ease-in-out infinite alternate; }
+@keyframes ts-foco { from { opacity: 0.3; } to { opacity: 1; } }
+.ts-chispas circle { animation: ts-chispa 1s ease-in-out infinite alternate; }
+.ts-chispas circle:nth-child(2n) { animation-delay: .5s; }
+@keyframes ts-chispa { from { opacity: 0.15; } to { opacity: 1; } }
+
+/* Pantallas bajas: todo más compacto */
+@media (min-width: 821px) and (max-height: 820px) {
+  .remate { --burst: clamp(116px, 18vh, 150px); }
+  .remate__caption { font-size: 14px; }
+  .navidad__contenido { padding-top: 38px; }
+  .navidad__escena { flex-basis: clamp(140px, 34%, 210px); }
+}
+@media (max-width: 1100px) and (min-width: 821px) {
+  .navidad__contenido { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 18px; }
+  .navidad__sub { display: none; }
+}
+
+/* Celular */
+@media (max-width: 820px) {
+  .remate { --burst: 100px; flex-direction: column; gap: 4px; }
+  .remate__kicker { font-size: 14px; }
+  .remate__caption { font-size: 14px; }
+  .promo-slide__tag--remate { display: none; }
+  .promo-tab__largo, .promo-tab__sub { display: none; }
+  .promo-tab__corto { display: inline; }
+  .promo-tab { padding: 0 10px; gap: 6px; }
+  .promo-tab__label { font-size: 13px; letter-spacing: 0.02em; }
+  .promo-slide--navidad { padding: 7px; }
+  .navidad__contenido { display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 36px 16px 4px; }
+  .navidad__texto { display: contents; }
+  .navidad__tag { align-self: flex-start; font-size: 11px; }
+  .navidad__titulo { font-size: 30px; }
+  .navidad__sub { font-size: 14px; }
+  .navidad__cuenta { order: 1; gap: 10px; }
+  .navidad__cta { order: 2; justify-content: space-between; min-height: 48px; font-size: 14px; }
+  .navidad__regalos { gap: 8px; }
+  .navidad__regalo { padding: 20px 2px 9px; }
+  .navidad__regalo strong { font-size: 28px; }
+  .navidad__regalo span { font-size: 9.5px; letter-spacing: 0.06em; }
+  .navidad__lazo { width: 36px; margin-left: -18px; top: -13px; }
+  .navidad__luna { width: 46px; bottom: 120px; }
+  .navidad__escena { flex: 1 0 150px; }
+  .navidad__camino { height: 54px; }
+  .navidad__pinos { bottom: 44px; height: 104px; }
+  .navidad__pinos--lejos { bottom: 50px; height: 84px; }
+  .navidad__convoy { height: 92px; bottom: 14px; animation-duration: 8s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .remate__burst, .promo-slide.is-active .remate__arrow, .remate.is-landed .remate__to b { animation: none; }
+  .promo-slide.is-active .remate__from::after { animation: none; transform: rotate(-14deg) scaleX(1); }
+  .promo-slide--navidad.is-active, .navidad__marco::before, .navidad__foquitos i, .navidad__titulo em { animation: none; }
+  .navidad__nieve { display: none; }
+  .navidad__convoy { animation: none; transform: translateX(calc(50cqw - 50%)); }
+  .ts-rueda, .ts-trineo, .ts-tracto, .ts-humo circle, .ts-foco, .ts-chispas circle { animation: none; }
+}
