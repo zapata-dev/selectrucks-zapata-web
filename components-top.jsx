@@ -158,7 +158,7 @@ const PROMOS = [
     label: 'Diciembre en SelecTrucks Zapata',
     title: '¡Ya es mes navideño!',
     text: 'Este año Santa cambió los renos por un tracto.',
-    delay: 12000,
+    delay: 10000, // lo que dura el video
     cta: 'Ver unidades disponibles',
     href: 'Selectrucks%20Zapata%20-%20Inventario.html',
   },
@@ -257,144 +257,55 @@ function CuentaRegresiva() {
   );
 }
 
-// Escena navideña: el tracto real (foto recortada, fondo transparente) jala el trineo de Santa.
-// Todo va en un solo SVG de 1400 × 620 para que la cadena y las riendas queden en su lugar a cualquier tamaño.
-// El tracto ocupa x 507–1400; el trineo va atrás, a la izquierda. Colores de marca: rojo, negro, blanco y plata.
-const TRACTO_IMG = 'assets/navidad/tracto-cascadia.webp'; // 893 × 620
+// Video navideño: el tracto Cascadia plateado jala el trineo de Santa por una carretera nevada de noche.
+// Generado con IA en Canva a partir de la foto del tracto. 10 s, sin sonido, en bucle.
+// Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
+const NAVIDAD_VIDEO = {
+  poster: 'assets/navidad/tracto-santa-poster.webp',
+  grande: [
+    { src: 'assets/navidad/tracto-santa-1280.webm', type: 'video/webm' },
+    { src: 'assets/navidad/tracto-santa-1280.mp4', type: 'video/mp4' },
+  ],
+  chico: [{ src: 'assets/navidad/tracto-santa-854.mp4', type: 'video/mp4' }],
+};
 
-function TrineoSanta() {
+function NavidadVideo({ on }) {
+  const ref = React.useRef(null);
+  const reducido = React.useMemo(() => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const chico = React.useMemo(() => window.matchMedia && window.matchMedia('(max-width: 820px)').matches, []);
+  const [cargar, setCargar] = React.useState(false);
+  React.useEffect(() => { if (on) setCargar(true); }, [on]);
+  React.useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (on) {
+      v.muted = true;
+      v.currentTime = 0;
+      const intento = v.play();
+      if (intento) intento.catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [on, cargar]);
+  if (reducido || !cargar) return <img className="navidad__video" src={NAVIDAD_VIDEO.poster} alt="" />;
   return (
-    <g className="cv-trineo">
-      {/* Costal con regalos */}
-      <path d="M70 122 C56 96 64 56 96 50 C112 46 132 52 136 70 C150 84 146 112 134 124 Z" fill="#5a3b24" />
-      <path d="M90 58 C100 50 114 50 122 58" stroke="#3d2716" strokeWidth="4" fill="none" />
-      <g transform="rotate(-10 79 55)">
-        <rect x="66" y="42" width="26" height="26" rx="3" fill="#111" />
-        <path d="M79 42 V68 M66 55 H92" stroke="#ce0000" strokeWidth="5" />
-      </g>
-      <rect x="86" y="22" width="32" height="32" rx="3" fill="#fff" />
-      <path d="M102 22 V54 M86 38 H118" stroke="#ce0000" strokeWidth="6" />
-      <path d="M102 22 C94 12 88 16 92 22 M102 22 C110 12 116 16 112 22" stroke="#ce0000" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <g transform="rotate(14 132 40)">
-        <rect x="118" y="26" width="28" height="28" rx="3" fill="url(#cv-rojo)" />
-        <path d="M132 26 V54 M118 40 H146" stroke="#fff" strokeWidth="5" />
-      </g>
-      {/* Santa */}
-      <path d="M150 134 C148 96 172 72 206 72 C240 72 262 96 262 134 Z" fill="url(#cv-rojo)" />
-      <rect x="199" y="80" width="14" height="54" fill="#fff" />
-      <rect x="152" y="112" width="108" height="12" fill="#111" />
-      <rect x="196" y="110" width="20" height="16" rx="2" fill="none" stroke="url(#cv-cromo)" strokeWidth="4" />
-      <path d="M244 96 C270 92 294 98 312 110" stroke="#ce0000" strokeWidth="18" strokeLinecap="round" fill="none" />
-      <circle cx="310" cy="110" r="10" fill="#fff" />
-      <circle cx="322" cy="115" r="9" fill="#111" />
-      <circle cx="210" cy="50" r="22" fill="#f2c3a0" />
-      <path d="M186 52 C186 90 202 102 212 102 C226 102 236 88 236 52 C228 66 220 64 212 64 C203 64 194 66 186 52 Z" fill="#fff" />
-      <path d="M198 63 C204 56 210 58 212 62 C214 58 222 56 228 63 C222 69 214 67 212 65 C208 69 202 69 198 63 Z" fill="#f1f1f1" />
-      <circle cx="214" cy="56" r="5" fill="#e48a76" />
-      <path d="M201 46 q3.5 -3.5 7 0 M218 46 q3.5 -3.5 7 0" stroke="#222" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <circle cx="197" cy="56" r="4.5" fill="#ff8b8b" opacity="0.55" />
-      <path d="M188 40 C190 14 206 4 226 6 C242 8 240 30 236 40 Z" fill="url(#cv-rojo)" />
-      <path d="M198 14 C178 2 160 8 152 26" stroke="#ce0000" strokeWidth="16" strokeLinecap="round" fill="none" />
-      <circle cx="150" cy="30" r="11" fill="#fff" />
-      <rect x="184" y="34" width="58" height="14" rx="7" fill="#fff" />
-      {/* Caja del trineo */}
-      <path d="M58 196 C50 168 44 132 42 104 C40 76 54 58 76 60 C96 62 104 82 94 94 C86 104 72 98 76 88 C78 82 86 84 86 88 L92 122 C150 130 250 132 312 128 C340 126 356 110 366 92 C374 78 392 74 402 86 C412 98 404 116 390 118 C382 119 378 112 384 108 C378 142 358 178 330 196 Z"
-        fill="url(#cv-rojo)" stroke="#fff" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M96 134 C160 142 260 144 318 138 C312 162 300 178 290 184 L110 184 Z" fill="#000" opacity="0.18" />
-      <path d="M112 166 C142 150 172 182 202 166 C232 150 262 182 292 166" stroke="#e8ecef" strokeWidth="4" fill="none" strokeLinecap="round" />
-      <circle cx="202" cy="166" r="6" fill="url(#cv-cromo)" />
-      <path d="M90 196 L84 226 M170 196 V226 M250 196 V226 M320 194 L330 224" stroke="url(#cv-cromo)" strokeWidth="7" />
-      <path d="M30 206 C14 206 12 226 32 226 L352 226 C392 226 414 196 404 166 C398 150 380 152 382 166" fill="none" stroke="url(#cv-cromo)" strokeWidth="9" strokeLinecap="round" />
-    </g>
-  );
-}
-
-// Destello de 4 puntas
-const Destello = ({ x, y, s = 1, i = 0 }) => (
-  <path className="cv-destello" style={{ animationDelay: `${i * 0.23}s` }}
-    transform={`translate(${x} ${y}) scale(${s})`} d="M0 -9 L2 -2 L9 0 L2 2 L0 9 L-2 2 L-9 0 L-2 -2 Z" />
-);
-
-function ConvoySanta() {
-  const polvo = [0, 1, 2, 3, 4, 5, 6, 7];
-  return (
-    <svg className="cv" viewBox="0 0 1400 620" overflow="visible" aria-hidden="true">
-      <defs>
-        <linearGradient id="cv-rojo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ff2b2b" /><stop offset="0.55" stopColor="#ce0000" /><stop offset="1" stopColor="#7a0000" />
-        </linearGradient>
-        <linearGradient id="cv-cromo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" /><stop offset="0.45" stopColor="#bfc6cc" /><stop offset="0.55" stopColor="#7d858d" /><stop offset="1" stopColor="#e3e7ea" />
-        </linearGradient>
-        <radialGradient id="cv-faro">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.95" /><stop offset="0.35" stopColor="#fff4d6" stopOpacity="0.5" /><stop offset="1" stopColor="#fff4d6" stopOpacity="0" />
-        </radialGradient>
-        <filter id="cv-difuso" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14" /></filter>
-      </defs>
-      {/* Sombra en el piso */}
-      <path d="M40 474 L520 490 L1395 622 L1290 642 L500 522 L30 500 Z" fill="#000" opacity="0.7" filter="url(#cv-difuso)" />
-      {/* Destellos que deja el trineo */}
-      <g className="cv-destellos" fill="#fff">
-        <Destello x={18} y={430} s={1.2} i={0} /><Destello x={-20} y={452} s={0.8} i={1} /><Destello x={-4} y={398} s={0.7} i={2} />
-        <Destello x={-48} y={420} s={1} i={3} /><Destello x={-70} y={460} s={0.6} i={4} /><Destello x={40} y={466} s={0.7} i={5} />
-      </g>
-      {/* Trineo */}
-      <g transform="translate(40 241) scale(1.06)"><TrineoSanta /></g>
-      {/* Riendas rojas con cascabeles y cadena al tracto */}
-      <path d="M382 363 C460 320 560 292 648 300" stroke="#ce0000" strokeWidth="6" fill="none" strokeLinecap="round" />
-      <path d="M382 363 C460 320 560 292 648 300" stroke="#ff6b6b" strokeWidth="1.5" fill="none" strokeDasharray="10 12" />
-      {[[440, 333], [505, 310], [575, 297]].map(([x, y], i) => (
-        <g key={x} className="cv-cascabel" style={{ animationDelay: `${i * 0.12}s` }}>
-          <circle cx={x} cy={y + 9} r="8" fill="url(#cv-cromo)" />
-          <path d={`M${x - 4} ${y + 12} H${x + 4}`} stroke="#3a3f44" strokeWidth="2" />
-        </g>
-      ))}
-      <path d="M456 449 C500 452 532 438 566 404" stroke="url(#cv-cromo)" strokeWidth="7" fill="none" strokeDasharray="9 5" strokeLinecap="round" />
-      {/* Nieve que levantan las llantas */}
-      <g className="cv-polvo" fill="#fff">
-        {polvo.map((i) => (
-          <circle key={i} cx={512 + (i % 3) * 8} cy={484 - (i % 4) * 4} r={4 + (i % 3) * 2} style={{ animationDelay: `${i * 0.11}s` }} />
-        ))}
-        {polvo.slice(0, 5).map((i) => (
-          <circle key={'t' + i} cx={52 + (i % 2) * 10} cy={474 - (i % 3) * 3} r={3 + (i % 2) * 2} style={{ animationDelay: `${0.05 + i * 0.13}s` }} />
-        ))}
-      </g>
-      {/* Tracto */}
-      <image className="cv-tracto" href={TRACTO_IMG} x="507" y="0" width="893" height="620" />
-      {/* Brillo de los faros */}
-      <ellipse className="cv-faro" cx="1212" cy="412" rx="74" ry="42" fill="url(#cv-faro)" />
-      <ellipse className="cv-faro" cx="1242" cy="537" rx="32" ry="18" fill="url(#cv-faro)" />
-    </svg>
+    <video ref={ref} className="navidad__video" poster={NAVIDAD_VIDEO.poster} muted loop playsInline preload="auto" aria-hidden="true">
+      {(chico ? NAVIDAD_VIDEO.chico : NAVIDAD_VIDEO.grande).map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+    </video>
   );
 }
 
 function NavidadSlide({ p, on }) {
-  // Copos, estelas y luces de fondo con posiciones fijas (se ven aleatorias, pero no cambian al redibujar)
-  const copos = React.useMemo(() => Array.from({ length: 46 }, (_, i) => ({
-    left: (i * 37 + 11) % 100, size: 2 + ((i * 7) % 5), dur: 7 + ((i * 13) % 7), delay: -((i * 29) % 13),
-  })), []);
-  const estelas = React.useMemo(() => Array.from({ length: 9 }, (_, i) => ({
-    top: 58 + ((i * 17) % 34), w: 120 + ((i * 53) % 180), dur: 0.9 + ((i * 7) % 6) / 10, delay: -((i * 0.37) % 1.4), rojo: i % 3 === 0,
-  })), []);
-  const luces = React.useMemo(() => Array.from({ length: 10 }, (_, i) => ({
-    left: (i * 23 + 5) % 100, top: 8 + ((i * 31) % 50), size: 30 + ((i * 17) % 60), rojo: i % 2 === 0, delay: -i * 0.9,
+  // Copos con posiciones fijas (se ven aleatorios, pero no cambian al redibujar)
+  const copos = React.useMemo(() => Array.from({ length: 28 }, (_, i) => ({
+    left: (i * 37 + 11) % 100, size: 2 + ((i * 7) % 4), dur: 7 + ((i * 13) % 7), delay: -((i * 29) % 13),
   })), []);
   return (
     <div className="navidad">
       <div className="navidad__marco">
-        <div className="navidad__luces" aria-hidden="true">
-          {luces.map((l, i) => (
-            <span key={i} className={l.rojo ? 'is-rojo' : ''} style={{ left: l.left + '%', top: l.top + '%', width: l.size, height: l.size, animationDelay: l.delay + 's' }} />
-          ))}
-        </div>
         <div className="navidad__escena" aria-hidden="true">
-          <div className="navidad__piso" />
-          <div className="navidad__estelas">
-            {estelas.map((e, i) => (
-              <span key={i} className={e.rojo ? 'is-rojo' : ''} style={{ top: e.top + '%', width: e.w, animationDuration: e.dur + 's', animationDelay: e.delay + 's' }} />
-            ))}
-          </div>
-          {on && <div className="navidad__convoy"><ConvoySanta /></div>}
+          <NavidadVideo on={on} />
+          <div className="navidad__velo" />
         </div>
         <div className="navidad__nieve" aria-hidden="true">
           {copos.map((c, i) => (
