@@ -31,16 +31,15 @@
   // branch: la sucursal como la dice el arte · form: su nombre en el formulario de Contacto, solo si es distinto.
   // Las de Zapopan van a «Guadalajara Otero», su opción en el Contacto del sitio, para que el prospecto le llegue a
   // un vendedor de Zapopan («Guadalajara» es otra sucursal, la de R. Michel).
-  // Quedan 7 unidades: 6 de Zapopan (estos artes) y 1 de Querétaro. Las de Tlalnepantla ya no están en el remate.
-  // Querétaro: su arte traía la Cascadia azul, que ya se vendió; la que queda (…LT6524) es blanca. Cuando lleguen
-  // sus fotos, se agrega aquí su arte con branch: 'Querétaro'.
+  // Quedan 7 unidades, una por arte: 6 de Zapopan y 1 de Querétaro. Las de Tlalnepantla ya no están en el remate.
   var PROMO_ESPECIAL = [
     { name: 'Cascadia 2017',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/01-cascadia-2017-zapopan.webp' },
     { name: 'Cascadia 2012',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/03-cascadia-2012-zapopan.webp' },
     { name: 'Cascadia 2021',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/04-cascadia-2021-zapopan.webp' },
     { name: 'LT Hi Rise Euro 2022',  branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/05-lt-hi-rise-euro-2022-zapopan.webp' },
     { name: 'VNL64T 2019',           branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/06-vnl64t-2019-zapopan.webp' },
-    { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/07-cascadia-2018-zapopan.webp' }
+    { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/07-cascadia-2018-zapopan.webp' },
+    { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: 'assets/promo-especial/08-cascadia-2020-queretaro.webp' }
   ];
 
   // Video navideño: una sola toma de 4 s, sin sonido. Se reproduce una vez y termina en la imagen fija.
@@ -64,7 +63,7 @@
       tabSub: 'Precio especial',
       label: 'Promoción especial',
       gallery: PROMO_ESPECIAL,
-      // Unidades disponibles: no es el número de artes (falta el de Querétaro)
+      // Unidades disponibles (hoy, una por arte). Si un modelo tiene más de una unidad, no coincide con los artes
       count: 7,
       countLabel: 'unidades en precio especial',
       // Panel: titular «¡Últimas 7 unidades!», una línea y el listón de la esquina

@@ -5,8 +5,8 @@ maqueta, pero hecho en HTML, CSS y JavaScript sin dependencias: no usa React, Ba
 librería.
 
 - **Promoción especial:** titular «¡Últimas 7 unidades!», la línea «Precio especial · Hasta agotar existencias» y un
-  listón «¡Se agotan!» en la esquina. Quedan 7 unidades: 6 de Zapopan, con sus 6 artes, y 1 de Querétaro, cuyo arte
-  todavía no está (ver **Pendiente**). Los artes pasan solos cada 2 segundos, con flechas, miniaturas y vista en grande.
+  listón «¡Se agotan!» en la esquina. Quedan 7 unidades, una por arte: 6 de Zapopan y la
+  Cascadia 2020 de Querétaro. Los artes pasan solos cada 2 segundos, con flechas, miniaturas y vista en grande.
 - **Botón «Me interesa esta unidad»:** abre Contacto con la sucursal, el motivo y el mensaje de la unidad ya escritos.
 - **Navidad:** «SelecTrucks Zapata te desea una feliz Navidad», un texto corto, cuenta regresiva y el botón «Ver unidades
   disponibles» (lleva al Inventario). Trae un video de 4 segundos sin sonido: el tracto jala el trineo de Santa en una
@@ -22,7 +22,7 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 | `index.html` | Página de muestra con el banner. |
 | `banner-promociones.css` | Estilos. Todos están bajo la clase `.stz-promo`, así que no afectan al resto del sitio y el sitio no los afecta. |
 | `banner-promociones.js` | Arma el banner y lo mueve. Textos, artes y las ligas de Contacto e Inventario están en la sección **CONFIGURACIÓN**, al inicio. |
-| `assets/promo-especial/` | Los 6 artes de Promoción especial, en WebP. |
+| `assets/promo-especial/` | Los 7 artes de Promoción especial, en WebP. |
 | `assets/navidad/` | El video navideño en WebM (960 px para computadora, 640 px para celular) y su imagen fija. |
 
 ### Peso
@@ -30,7 +30,7 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 | Qué | Peso | Cuándo se descarga |
 |---|---|---|
 | `banner-promociones.css` y `.js` | ~64 KB | Al abrir la página |
-| Artes de la promoción (6) | ~530 KB | Al abrir la página (primero el que se ve y el siguiente) |
+| Artes de la promoción (7) | ~600 KB | Al abrir la página (primero el que se ve y el siguiente) |
 | Imagen fija de Navidad | 24 KB | Al abrir la página |
 | Video navideño | 294 KB en computadora, 168 KB en celular | Solo si se abre la pestaña Navidad |
 
@@ -112,10 +112,6 @@ al formulario: es su opción en el Contacto del sitio. Así el prospecto le lleg
 Zapata Guadalajara.
 
 ## Importante
-
-- **Pendiente: arte de Querétaro.** La unidad de Querétaro que queda (…LT6524) es una Cascadia blanca. El arte
-  anterior era de la azul, que ya se vendió, y se quitó. Cuando llegue el arte nuevo, se agrega a `PROMO_ESPECIAL` con
-  `branch: 'Querétaro'` y su archivo en `assets/promo-especial/`.
 
 - **WhatsApp:** el botón de WhatsApp del sitio se queda como está hoy. Este banner no trae ni cambia ningún
   WhatsApp, y deja libre la esquina inferior derecha para el botón flotante: en computadora y en celular, las pestañas
