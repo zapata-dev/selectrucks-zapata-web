@@ -57,23 +57,84 @@ function CheckOpt({ checked, onChange, label, count, logo }) {
   );
 }
 
-function RangeSlider({ min, max, step, value, onChange, formatLabel }) {
+// ─── Filtros de rango: año, precio y kilometraje ─────────────────────────────
+// Los tres tienen dos listas «Desde / Hasta». Año lleva además el botón «Cualquiera» y precio la barra
+// deslizable. Para cambiar los saltos de las listas (step), edita RANGOS. Los límites salen del inventario,
+// así que se ajustan solos cuando cambian las unidades.
+const kmNum = (s) => parseInt(String(s).replace(/[,]/g, ''), 10);
+const fmtMoney = (v) => '$' + v.toLocaleString('es-MX');
+const fmtKm = (v) => v.toLocaleString('es-MX') + ' km';
+const datos = (fn) => CAT_UNITS.map(fn).filter((n) => Number.isFinite(n));
+const bajar = (v, paso) => Math.floor(v / paso) * paso;
+const subir = (v, paso) => Math.ceil(v / paso) * paso;
+
+const RANGOS = {
+  year: {
+    title: 'Año del modelo', step: 1, format: (v) => String(v),
+    min: Math.min(...datos((u) => u.year)), max: Math.max(...datos((u) => u.year)),
+    cualquiera: true,
+  },
+  price: {
+    title: 'Precio', step: 50000, format: fmtMoney,
+    min: bajar(Math.min(...datos((u) => u.price)), 50000), max: subir(Math.max(...datos((u) => u.price)), 50000),
+    barra: true,
+  },
+  km: {
+    title: 'Kilometraje', step: 50000, format: fmtKm,
+    min: 0, max: subir(Math.max(...datos((u) => kmNum(u.km))), 50000),
+  },
+};
+// Sin filtro: el rango completo
+const rangoCompleto = (key) => [RANGOS[key].min, RANGOS[key].max];
+const esCompleto = (key, v) => !v || (v[0] <= RANGOS[key].min && v[1] >= RANGOS[key].max);
+// Una unidad sin dato (por ejemplo, km «Por confirmar») no se oculta
+const enRango = (key, n, v) => {
+  if (!Number.isFinite(n) || esCompleto(key, v)) return true;
+  return n >= v[0] && n <= v[1];
+};
+
+function RangePicker({ k, value, onChange }) {
+  const r = RANGOS[k];
   const [lo, hi] = value;
-  const loPct = ((lo - min) / (max - min)) * 100;
-  const hiPct = ((hi - min) / (max - min)) * 100;
+  const opciones = [];
+  for (let v = r.min; v <= r.max; v += r.step) opciones.push(v);
+  const completo = lo === r.min && hi === r.max;
+  const loPct = ((lo - r.min) / (r.max - r.min)) * 100;
+  const hiPct = ((hi - r.min) / (r.max - r.min)) * 100;
   return (
-    <div className="range">
-      <div className="range__values">
-        <span className="v">{formatLabel(lo)}</span>
-        <span className="dash">—</span>
-        <span className="v">{formatLabel(hi)}</span>
-      </div>
-      <div className="range__track">
-        <div className="range__fill" style={{ left: loPct + '%', right: (100 - hiPct) + '%' }}></div>
-        <input type="range" className="range__input" min={min} max={max} step={step} value={lo}
-          onChange={(e) => { const v = Math.min(+e.target.value, hi - step); onChange([v, hi]); }} />
-        <input type="range" className="range__input" min={min} max={max} step={step} value={hi}
-          onChange={(e) => { const v = Math.max(+e.target.value, lo + step); onChange([lo, v]); }} />
+    <div className="rango">
+      {r.cualquiera && (
+        <div className="rango__rapidos">
+          <button type="button" className={`rango__pill ${completo ? 'is-on' : ''}`}
+            aria-pressed={completo} onClick={() => onChange([r.min, r.max])}>Cualquiera</button>
+        </div>
+      )}
+      {r.barra && (
+        <div className="range__track rango__barra">
+          <div className="range__fill" style={{ left: loPct + '%', right: (100 - hiPct) + '%' }}></div>
+          <input type="range" className="range__input" min={r.min} max={r.max} step={r.step} value={lo}
+            aria-label={`${r.title} mínimo`}
+            onChange={(e) => onChange([Math.min(+e.target.value, hi), hi])} />
+          <input type="range" className="range__input" min={r.min} max={r.max} step={r.step} value={hi}
+            aria-label={`${r.title} máximo`}
+            onChange={(e) => onChange([lo, Math.max(+e.target.value, lo)])} />
+        </div>
+      )}
+      <div className="rango__selects">
+        <label className="rango__sel">
+          <span>Desde</span>
+          <select value={lo} aria-label={`${r.title} desde`}
+            onChange={(e) => { const v = +e.target.value; onChange([v, Math.max(v, hi)]); }}>
+            {opciones.map((v) => <option key={v} value={v}>{r.format(v)}</option>)}
+          </select>
+        </label>
+        <label className="rango__sel">
+          <span>Hasta</span>
+          <select value={hi} aria-label={`${r.title} hasta`}
+            onChange={(e) => { const v = +e.target.value; onChange([Math.min(lo, v), v]); }}>
+            {opciones.map((v) => <option key={v} value={v}>{r.format(v)}</option>)}
+          </select>
+        </label>
       </div>
     </div>
   );
@@ -86,7 +147,7 @@ function FiltersPanel({ filters, setFilters, onClose, mobileOpen, onApply, resul
   };
   const clearAll = () => setFilters({
     brand: [], type: [], branch: [],
-    year: [2017, 2023], price: [500000, 2000000], km: [0, 700000]
+    year: rangoCompleto('year'), price: rangoCompleto('price'), km: rangoCompleto('km'),
   });
   const brandCounts = {};
   BRANDS.forEach(b => brandCounts[b] = CAT_UNITS.filter(u => u.brand === b).length);
@@ -105,6 +166,22 @@ function FiltersPanel({ filters, setFilters, onClose, mobileOpen, onApply, resul
         </div>
       </div>
 
+      {/* Orden: año, precio y kilometraje primero; luego tipo de unidad, marca y sucursal */}
+      {['year', 'price', 'km'].map((k) => (
+        <FilterGroup key={k} title={RANGOS[k].title}>
+          <RangePicker k={k} value={filters[k] || rangoCompleto(k)}
+            onChange={(v) => setFilters({ ...filters, [k]: v })} />
+        </FilterGroup>
+      ))}
+
+      <FilterGroup title="Tipo de unidad">
+        {TYPES.map(t => (
+          <CheckOpt key={t} label={t} count={typeCounts[t] || 0}
+            checked={(filters.type || []).includes(t)}
+            onChange={() => toggle('type', t)} />
+        ))}
+      </FilterGroup>
+
       <FilterGroup title="Marca">
         {BRANDS.map(b => {
           const slug = b.toLowerCase().replace(/[\s]+/g, '-').replace(/[^a-z0-9-]/g, '');
@@ -115,35 +192,6 @@ function FiltersPanel({ filters, setFilters, onClose, mobileOpen, onApply, resul
               logo={`assets/logos/${slug}.png`} />
           );
         })}
-      </FilterGroup>
-
-      <FilterGroup title="Tipo de unidad">
-        {TYPES.map(t => (
-          <CheckOpt key={t} label={t} count={typeCounts[t] || 0}
-            checked={(filters.type || []).includes(t)}
-            onChange={() => toggle('type', t)} />
-        ))}
-      </FilterGroup>
-
-      <FilterGroup title="Año">
-        <RangeSlider min={2010} max={2024} step={1}
-          value={filters.year || [2017, 2023]}
-          onChange={(v) => setFilters({ ...filters, year: v })}
-          formatLabel={(v) => v} />
-      </FilterGroup>
-
-      <FilterGroup title="Precio">
-        <RangeSlider min={400000} max={2500000} step={50000}
-          value={filters.price || [500000, 2000000]}
-          onChange={(v) => setFilters({ ...filters, price: v })}
-          formatLabel={(v) => v >= 1000000 ? '$' + (v/1000000).toFixed(1) + 'M' : '$' + (v/1000).toFixed(0) + 'k'} />
-      </FilterGroup>
-
-      <FilterGroup title="Kilometraje">
-        <RangeSlider min={0} max={800000} step={10000}
-          value={filters.km || [0, 700000]}
-          onChange={(v) => setFilters({ ...filters, km: v })}
-          formatLabel={(v) => v >= 1000 ? (v/1000).toFixed(0) + 'k km' : v + ' km'} />
       </FilterGroup>
 
       <FilterGroup title="Sucursal">
@@ -224,23 +272,20 @@ function Pager({ page, pages, onPage }) {
 }
 
 function Catalog({ onContact }) {
-  // ?promo=especial abre el inventario con los modelos de la Promoción especial; incluye
-  // unidades de 2012, así que el rango de año se abre para no ocultar ninguna.
-  const [filters, setFilters] = React.useState(() => {
-    const promo = new URLSearchParams(window.location.search).get('promo') === 'especial';
-    return {
-      brand: [], type: [], branch: [],
-      year: promo ? [2010, 2024] : [2017, 2023], price: [500000, 2000000], km: [0, 700000],
-      promo,
-    };
-  });
+  // Abre sin rangos puestos, para que se vean todas las unidades.
+  // ?promo=especial abre el inventario con los modelos de la Promoción especial.
+  const [filters, setFilters] = React.useState(() => ({
+    brand: [], type: [], branch: [],
+    year: rangoCompleto('year'), price: rangoCompleto('price'), km: rangoCompleto('km'),
+    promo: new URLSearchParams(window.location.search).get('promo') === 'especial',
+  }));
   const [sort, setSort] = React.useState('relevant');
   const [view, setView] = React.useState('grid');
   const [page, setPage] = React.useState(1);
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const perPage = 12;
 
-  const parsedKm = (s) => parseInt(String(s).replace(/[,]/g, ''), 10);
+  const parsedKm = kmNum;
 
   const filtered = React.useMemo(() => {
     let list = CAT_UNITS.filter(u => {
@@ -248,10 +293,9 @@ function Catalog({ onContact }) {
       if (filters.brand?.length && !filters.brand.includes(u.brand)) return false;
       if (filters.type?.length && !filters.type.includes(u.type)) return false;
       if (filters.branch?.length && !filters.branch.includes(u.branch)) return false;
-      if (filters.year && (u.year < filters.year[0] || u.year > filters.year[1])) return false;
-      if (filters.price && u.price && (u.price < filters.price[0] || u.price > filters.price[1])) return false;
-      const km = parsedKm(u.km);
-      if (filters.km && (km < filters.km[0] || km > filters.km[1])) return false;
+      if (!enRango('year', u.year, filters.year)) return false;
+      if (!enRango('price', u.price, filters.price)) return false;
+      if (!enRango('km', parsedKm(u.km), filters.km)) return false;
       return true;
     });
     if (sort === 'price-asc') list.sort((a,b) => (a.price || 0) - (b.price || 0));
@@ -268,7 +312,13 @@ function Catalog({ onContact }) {
 
   // Active chips
   const chips = [];
-  if (filters.promo) chips.push({ key: 'promo', label: 'Promoción especial · ' + CAT_UNITS.filter(u => u.promo).length + ' modelos', remove: () => setFilters({ ...filters, promo: false, year: [2017, 2023] }) });
+  if (filters.promo) chips.push({ key: 'promo', label: 'Promoción especial · ' + CAT_UNITS.filter(u => u.promo).length + ' modelos', remove: () => setFilters({ ...filters, promo: false }) });
+  ['year', 'price', 'km'].forEach((k) => {
+    const v = filters[k];
+    if (esCompleto(k, v)) return;
+    const r = RANGOS[k];
+    chips.push({ key: k, label: `${r.title}: ${r.format(v[0])} – ${r.format(v[1])}`, remove: () => setFilters({ ...filters, [k]: rangoCompleto(k) }) });
+  });
   (filters.brand || []).forEach(v => chips.push({ key: 'brand-' + v, label: v, remove: () => setFilters({ ...filters, brand: filters.brand.filter(x => x !== v) }) }));
   (filters.type || []).forEach(v => chips.push({ key: 'type-' + v, label: v, remove: () => setFilters({ ...filters, type: filters.type.filter(x => x !== v) }) }));
   (filters.branch || []).forEach(v => chips.push({ key: 'branch-' + v, label: v, remove: () => setFilters({ ...filters, branch: filters.branch.filter(x => x !== v) }) }));

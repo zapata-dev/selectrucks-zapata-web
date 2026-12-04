@@ -38,6 +38,8 @@
 /* ─── Banner ───────────────────────────────────────────────── */
 /* Toda la sección cabe en una pantalla: las alturas salen de estas medidas */
 .stz-promo { --gap-top: 28px; --head-h: 0px; --gap-head: 0px; --gap-bottom: 18px; --tabs-h: 80px; height: calc(100svh - var(--nav-h)); min-height: 560px; padding: var(--gap-top) 0 var(--gap-bottom); background: var(--black); }
+/* Si ya no queda ningún anuncio (todos pasaron su fecha «hasta»), el banner se oculta completo */
+.stz-promo[hidden] { display: none; }
 .stz-promo .promo__box { height: 100%; display: flex; flex-direction: column; gap: var(--gap-head); }
 
 /* Marco: carrusel + pestañas en una sola pieza */
@@ -127,8 +129,10 @@
 .stz-promo .promo-car__arrow-icon--prev { display: inline-flex; transform: rotate(180deg); }
 
 /* Pestañas: verde lima de marca, muy visibles; la que se está viendo pasa a blanco */
-.stz-promo .promo-tabs { flex-shrink: 0; height: var(--tabs-h); display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; background: var(--black); }
+.stz-promo .promo-tabs { flex-shrink: 0; height: var(--tabs-h); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 10px; background: var(--black); }
 .stz-promo .promo-tab { position: relative; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-radius: 10px; background: var(--lime); color: var(--black); text-align: left; overflow: hidden; transition: background .25s ease, transform .2s ease, box-shadow .2s ease; }
+/* Pestaña vencida (pasó su fecha «hasta» con la página abierta) */
+.stz-promo .promo-tab[hidden] { display: none; }
 .stz-promo .promo-tab:hover { background: #e6ff4d; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(214,255,0,0.25); }
 .stz-promo .promo-tab.is-active { background: #ffc400; color: var(--black); box-shadow: 0 0 0 2px #ffe066, 0 10px 28px rgba(255,196,0,0.45); }
 .stz-promo .promo-tab.is-active:hover { background: #ffcf26; }
@@ -173,9 +177,9 @@
   .stz-promo .promo-slide__pulse, .stz-promo .promo-lightbox { animation: none; }
   .stz-promo .promo-tab__bar span { animation: none; transform: scaleX(1); }
 }
-/* Deja libre la esquina del botón flotante de WhatsApp */
+/* Deja libre la esquina del botón flotante de WhatsApp: las pestañas terminan antes del botón */
 @media (min-width: 821px) and (max-width: 1600px) {
-  .stz-promo .promo-tab:last-child { padding-right: 96px; }
+  .stz-promo .promo-tabs { padding-right: 76px; }
 }
 /* Pantallas bajas (720 px): panel más compacto para que todo quepa */
 @media (min-width: 821px) and (max-height: 820px) {
@@ -214,7 +218,8 @@
   .stz-promo .promo-gallery__zoom span { display: none; }
   .stz-promo .promo-car__nav { left: 8px; width: calc(100% - 16px); top: calc(var(--gpad) + var(--size) / 2 - 22px); }
   .stz-promo .promo-car__arrow { width: 44px; height: 44px; }
-  .stz-promo .promo-tabs { gap: 8px; padding: 8px; }
+  /* La esquina derecha queda libre para el botón flotante de WhatsApp */
+  .stz-promo .promo-tabs { gap: 8px; padding: 8px 76px 8px 8px; }
   .stz-promo .promo-tab { padding: 0 12px; gap: 8px; }
   .stz-promo .promo-tab__mark { display: none; }
   .stz-promo .promo-tab__label { font-size: 14px; }
@@ -237,4 +242,128 @@
 /* Leyenda del financiamiento en celular: letra chica para que el banner siga cabiendo en una pantalla */
 @media (max-width: 820px) {
   .stz-promo .promo-slide__legal { max-width: none; font-size: 10.5px; line-height: 1.35; }
+}
+
+/* ─── Botón rojo (banner navideño) ─── */
+.stz-promo .stz-btn--red { background: var(--red); color: var(--white); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 36px; }
+.stz-promo .stz-btn--red:hover { background: var(--red-hot); color: var(--white); transform: translateX(2px); }
+
+/* ─── Panel de la promoción: titular grande, una línea y listón en la esquina ─── */
+.stz-promo .remate { display: flex; flex-direction: column; gap: clamp(12px, 2vh, 18px); }
+.stz-promo .remate__titulo { display: flex; flex-direction: column; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(36px, min(3.7vw, 7.2vh), 60px); line-height: 0.92; letter-spacing: -0.02em; text-transform: uppercase; text-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+.stz-promo .remate__l2 { display: flex; align-items: baseline; gap: 0.18em; white-space: nowrap; }
+.stz-promo .remate__l2 b { font-size: 1.6em; line-height: 0.8; color: #ffd400; text-shadow: 0.04em 0.05em 0 rgba(0,0,0,0.3); display: inline-block; transform-origin: 50% 80%; }
+.stz-promo .promo-slide.is-active .remate__titulo { animation: stz-promo-remate-sube .6s cubic-bezier(.2,.9,.3,1) both; }
+.stz-promo .promo-slide.is-active .remate__l2 b { animation: stz-promo-remate-late 2.4s 1s ease-in-out infinite; }
+@keyframes stz-promo-remate-sube { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes stz-promo-remate-late { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.12); } 20% { transform: scale(1); } 30% { transform: scale(1.06); } 40% { transform: scale(1); } }
+.stz-promo .remate__sub { font-family: 'League Spartan', sans-serif; font-weight: 700; font-size: clamp(14px, min(1.15vw, 2.2vh), 17px); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.88); }
+
+/* Con el titular ya no hacen falta «Hasta agotar existencias» ni «Modelo 02 de 09» */
+.stz-promo .promo-slide__stock--remate { display: none; }
+
+/* Listón amarillo en la esquina superior derecha */
+.stz-promo .promo-slide__liston { position: absolute; z-index: 3; top: 30px; right: -58px; width: 220px; padding: 9px 0 8px; background: #ffd400; color: var(--black); text-align: center; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; transform: rotate(45deg); box-shadow: 0 6px 16px rgba(0,0,0,0.28); pointer-events: none; }
+.stz-promo .promo-slide.is-active .promo-slide__liston { animation: stz-promo-liston-entra .5s .3s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes stz-promo-liston-entra { from { transform: rotate(45deg) translateY(-60px); } to { transform: rotate(45deg); } }
+
+/* ─── Navidad: pestaña y escena, sobria y en colores de marca ─── */
+.stz-promo .promo-tab--navidad { background: #8f0000; color: var(--white); }
+.stz-promo .promo-tab--navidad:hover { background: #a80000; box-shadow: 0 8px 20px rgba(206,0,0,0.3); }
+.stz-promo .promo-tab--navidad.is-active { background: var(--red); color: var(--white); box-shadow: 0 0 0 2px var(--white), 0 10px 28px rgba(206,0,0,0.45); }
+.stz-promo .promo-tab--navidad.is-active:hover { background: var(--red-hot); }
+.stz-promo .promo-tab--navidad .promo-tab__mark, .stz-promo .promo-tab--navidad.is-active .promo-tab__mark { background: var(--white); }
+.stz-promo .promo-tab--navidad .promo-tab__badge, .stz-promo .promo-tab--navidad.is-active .promo-tab__badge { background: var(--white); color: var(--red); }
+.stz-promo .promo-tab--navidad .promo-tab__go, .stz-promo .promo-tab--navidad.is-active .promo-tab__go { background: var(--black); color: var(--white); }
+.stz-promo .promo-tab--navidad .promo-tab__bar span { background: var(--white); }
+/* Pestañas: nombre corto solo en celular */
+.stz-promo .promo-tab__corto { display: none; }
+
+/* El marco del banner se queda como el de la promoción; sin flechas (se navega con las pestañas) */
+.stz-promo .promo-stage--navidad .promo-car__nav { display: none; }
+.stz-promo .promo-slide--navidad { display: block; background: #0b0b0b; }
+
+.stz-promo .navidad { height: 100%; }
+.stz-promo .navidad__marco { position: relative; height: 100%; overflow: hidden; color: var(--white); background: #0b0b0b;
+  display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); }
+
+/* Video a la izquierda (como el arte de la promoción); textos en el panel de la derecha */
+.stz-promo .navidad__escena { position: relative; grid-column: 1; grid-row: 1; z-index: 1; overflow: hidden; background: #0b0b0b; }
+/* El video se ve completo, sin recortar (se ve la cara del tracto); el espacio que sobra arriba y abajo lo llena la
+   misma escena difuminada */
+.stz-promo .navidad__fondo { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; object-fit: cover; filter: blur(28px) brightness(0.42) saturate(1.1); }
+.stz-promo .navidad__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+/* Al terminar el video se funde en la imagen fija (el tracto y Santa juntos) */
+.stz-promo .navidad__fin { opacity: 0; transition: opacity .9s ease; }
+.stz-promo .navidad__fin.is-on { opacity: 1; }
+.stz-promo .navidad__velo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,11,0) 80%, rgba(11,11,11,0.9) 100%), linear-gradient(0deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 28%); }
+
+/* Panel de textos */
+.stz-promo .navidad__contenido { position: relative; z-index: 2; grid-column: 2; grid-row: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(20px, 3.4vh, 34px); padding: clamp(32px, 5vh, 56px) clamp(24px, 2.8vw, 44px); border-left: 3px solid var(--red);
+  background: radial-gradient(ellipse 120% 70% at 100% 100%, rgba(206,0,0,0.22), transparent 70%), #0b0b0b; }
+.stz-promo .navidad__texto { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(12px, 2.2vh, 20px); }
+.stz-promo .navidad__tag { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px 7px; background: var(--red); color: var(--white); font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; line-height: 1; }
+.stz-promo .navidad__titulo { font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: clamp(28px, min(2.7vw, 5.2vh), 48px); line-height: 1.08; letter-spacing: -0.015em; text-transform: none; }
+.stz-promo .navidad__marca { display: block; margin-bottom: 0.12em; font-weight: 900; letter-spacing: -0.02em; }
+.stz-promo .navidad__marca span { color: var(--red-hot, #ff1414); }
+.stz-promo .navidad__titulo em { display: inline-block; white-space: nowrap; font-style: normal; color: var(--white); box-shadow: inset 0 -0.14em 0 var(--red); }
+.stz-promo .navidad__sub { max-width: 36ch; font-size: clamp(14px, min(1.15vw, 2.2vh), 17px); font-weight: 400; line-height: 1.55; color: rgba(255,255,255,0.78); }
+.stz-promo .navidad__cta { min-height: 52px; padding: 0 30px 0 24px; gap: 14px; font-size: 14px; letter-spacing: 0.1em; }
+.stz-promo .navidad__cta svg { width: 16px; height: 16px; }
+
+/* Cuenta regresiva: recuadros limpios */
+.stz-promo .navidad__cuenta { width: 100%; display: flex; flex-direction: column; gap: 12px; padding-top: clamp(16px, 2.6vh, 24px); border-top: 1px solid rgba(255,255,255,0.12); }
+.stz-promo .navidad__cuenta-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+.stz-promo .navidad__regalos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 0.8vw, 12px); }
+.stz-promo .navidad__regalo { display: flex; flex-direction: column; align-items: center; padding: clamp(10px, 1.6vh, 14px) 4px clamp(8px, 1.3vh, 12px); border: 1px solid rgba(255,255,255,0.14); border-radius: 4px; background: rgba(255,255,255,0.03); }
+.stz-promo .navidad__regalo strong { font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: clamp(24px, min(2.2vw, 4.4vh), 40px); line-height: 1; letter-spacing: -0.01em; font-feature-settings: 'tnum' 1; }
+.stz-promo .navidad__regalo span { margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+.stz-promo .navidad__regalo--0 { border-color: rgba(255,40,40,0.6); }
+.stz-promo .navidad__regalo--0 strong { color: var(--red-hot, #ff1414); }
+.stz-promo .navidad__hoy { font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(32px, 3.4vw, 56px); color: var(--white); }
+
+/* Pantallas bajas */
+@media (min-width: 821px) and (max-height: 820px) {
+  .stz-promo .remate { gap: 10px; }
+  .stz-promo .navidad__contenido { gap: 16px; }
+  .stz-promo .navidad__sub { display: none; }
+}
+/* Tableta: panel de textos un poco más ancho */
+@media (max-width: 1100px) and (min-width: 821px) {
+  .stz-promo .navidad__marco { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .stz-promo .navidad__sub { display: none; }
+}
+
+/* Celular: textos arriba, video abajo */
+@media (max-width: 820px) {
+  .stz-promo .remate { gap: 8px; }
+  .stz-promo .remate__titulo { font-size: 32px; }
+  .stz-promo .remate__sub { font-size: 12px; }
+  .stz-promo .promo-slide__liston { top: 22px; right: -64px; width: 200px; padding: 7px 0 6px; font-size: 11px; }
+  .stz-promo .promo-slide__tag--remate { display: none; }
+  .stz-promo .promo-tab__largo, .stz-promo .promo-tab__sub { display: none; }
+  .stz-promo .promo-tab__corto { display: inline; }
+  .stz-promo .promo-tab { padding: 0 10px; gap: 6px; }
+  .stz-promo .promo-tab__label { font-size: 13px; letter-spacing: 0.02em; }
+  .stz-promo .navidad__marco { display: flex; flex-direction: column; }
+  .stz-promo .navidad__contenido { order: 0; flex: 1 0 auto; justify-content: center; gap: 14px; padding: 26px 16px 16px; border-left: 0; border-top: 3px solid var(--red); }
+  .stz-promo .navidad__texto { display: contents; }
+  .stz-promo .navidad__tag { align-self: flex-start; font-size: 11px; }
+  .stz-promo .navidad__titulo { font-size: 26px; }
+  .stz-promo .navidad__sub { font-size: 14px; }
+  .stz-promo .navidad__cuenta { order: 1; gap: 8px; padding-top: 12px; }
+  .stz-promo .navidad__cta { order: 2; justify-content: space-between; min-height: 48px; }
+  .stz-promo .navidad__regalo strong { font-size: 24px; }
+  .stz-promo .navidad__regalo span { font-size: 9px; letter-spacing: 0.08em; }
+  .stz-promo .navidad__escena { order: 1; flex: 0 0 auto; aspect-ratio: 16 / 9; }
+  .stz-promo .navidad__velo { background: linear-gradient(0deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%); }
+}
+
+/* Teléfonos chicos: titular un poco más chico para que «7 unidades!» quepa */
+@media (max-width: 370px) {
+  .stz-promo .remate__titulo { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stz-promo .promo-slide.is-active .remate__titulo, .stz-promo .promo-slide.is-active .remate__l2 b, .stz-promo .promo-slide.is-active .promo-slide__liston { animation: none; }
 }

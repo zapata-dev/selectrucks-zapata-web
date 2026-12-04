@@ -402,14 +402,18 @@
       }
       .quienes-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         gap: 80px;
         align-items: center;
       }
       @media (max-width: 800px) {
         .quienes-grid {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
           gap: 48px;
+        }
+        /* En celular manda la altura mínima (320 px); con 4:3 el recuadro medía 427 px de ancho */
+        .quienes-grid .quienes-visual {
+          aspect-ratio: auto;
         }
       }
       .quienes-text h2 {

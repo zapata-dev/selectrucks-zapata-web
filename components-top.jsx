@@ -106,47 +106,37 @@ function Navbar({ onContact, onBranch }) {
 
 // ─────────────────────────────────────────────────────────── Promociones
 // Carrusel de promociones y eventos. Para publicar un anuncio, edita PROMOS.
-// type: 'promo' (rojo) · 'evento' (lima) · 'anuncio' (blanco) · tab: nombre de su pestaña
+// type: 'promo' (rojo) · 'evento' (lima) · 'anuncio' (blanco) · 'navidad' (escena animada) · tab: nombre de su pestaña
+// delay: cuánto dura en pantalla un anuncio de un solo arte (milisegundos)
 // Un anuncio con `gallery` muestra sus artes completos (con miniaturas si son varios) y se pueden ampliar.
 // branch: la sucursal como la dice el arte · form: su nombre en el formulario de Contacto, solo si es distinto.
 // Las de Zapopan van a «Guadalajara Otero», para que el prospecto le llegue a un vendedor de Zapopan
 // («Guadalajara» es otra sucursal, la de R. Michel).
+// Quedan 7 unidades, una por arte: 6 de Zapopan y 1 de Querétaro. Las de Tlalnepantla ya no están en el remate.
 const PROMO_ESPECIAL = [
   { name: 'Cascadia 2017',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '01-cascadia-2017-zapopan.webp' },
-  { name: 'Cascadia 2017',         branch: 'Tlalnepantla',                                   file: '02-cascadia-2017-tlalnepantla.webp' },
   { name: 'Cascadia 2012',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '03-cascadia-2012-zapopan.webp' },
   { name: 'Cascadia 2021',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '04-cascadia-2021-zapopan.webp' },
   { name: 'LT Hi Rise Euro 2022',  branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '05-lt-hi-rise-euro-2022-zapopan.webp' },
   { name: 'VNL64T 2019',           branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '06-vnl64t-2019-zapopan.webp' },
   { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '07-cascadia-2018-zapopan.webp' },
   { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: '08-cascadia-2020-queretaro.webp' },
-  { name: 'Caja refrigerada 2019', branch: 'León',                                           file: '09-caja-refrigerada-2019-leon.webp' },
-  { name: 'Cascadia 2016',         branch: 'Tlalnepantla',                                   file: '10-cascadia-2016-tlalnepantla.webp' },
 ].map((a) => ({ ...a, image: 'assets/promo-especial/' + a.file }));
 
-const EVENTOS = [
-  {
-    name: 'Gran Feria de Seminuevos',
-    branch: 'León',
-    file: 'gran-feria-seminuevos-leon.webp',
-    image: 'assets/eventos/gran-feria-seminuevos-leon.webp',
-    alt: 'Gran Feria de Seminuevos, 25 y 26 de noviembre en Agencia Zapata Camiones León. Desde 0% de enganche y tasa desde 9% anual. '
-       + 'Arrendamiento financiero con Financiera Daimler Truck, con tasa fija anual del 9% a un plazo de 12 meses. '
-       + 'Sujeto a aprobación y condiciones de la financiera.',
-  },
-];
-
+// hasta: el anuncio deja de verse desde esa fecha (hora del navegador)
 const PROMOS = [
   {
     type: 'promo',
     tab: 'Promoción especial',
+    tabShort: 'Promo',
     tabSub: 'Precio especial',
     label: 'Promoción especial',
     gallery: PROMO_ESPECIAL,
     // Unidades disponibles: algunos modelos tienen más de una, así que no es el número de artes
-    count: 16,
+    count: 7,
     countLabel: 'unidades en precio especial',
-    desc: `${PROMO_ESPECIAL.length} modelos de tractocamiones y cajas refrigeradas en ${new Set(PROMO_ESPECIAL.map((a) => a.branch)).size} sucursales.`,
+    // Cartel del remate: «to» = unidades que quedan (titular «¡Últimas 7 unidades!»)
+    remate: { to: 7, texto: 'Precio especial · Hasta agotar existencias', liston: '¡Se agotan!' },
     text: 'Hasta agotar existencias',
     cta: 'Me interesa esta unidad',
     // Contacto con la sucursal, el motivo y un mensaje de la unidad del arte actual
@@ -157,25 +147,159 @@ const PROMOS = [
     }).toString() + '#formulario',
   },
   {
-    type: 'evento',
-    tab: 'Eventos',
-    tabSub: '25 y 26 de noviembre',
-    label: 'Evento',
-    gallery: EVENTOS,
-    title: 'Gran Feria de Seminuevos',
-    text: '25 y 26 de noviembre · Zapata Camiones León',
-    perks: ['Desde 0% de enganche', 'Tasa desde 9% anual'],
-    meta: 'Blvd. Aeropuerto 868, León, Gto.',
-    // Leyenda del financiamiento, tal como viene en el arte
-    legal: 'Arrendamiento financiero con Financiera Daimler Truck, con tasa fija anual del 9% a un plazo de 12 meses. '
-         + 'Sujeto a aprobación y condiciones de la financiera. Consulta requisitos y detalles con tu asesor.',
-    cta: 'Quiero asistir',
-    href: 'Selectrucks%20Zapata%20-%20Contacto.html?sucursal=Le%C3%B3n&motivo=Gran%20Feria%20de%20Seminuevos#formulario',
+    // Banner navideño: escena animada (un tracto jala el trineo de Santa) y cuenta regresiva a Navidad
+    type: 'navidad',
+    tab: 'Navidad',
+    tabSub: () => {
+      const c = cuentaNavidad(new Date());
+      return c.hoy ? '¡Hoy es Navidad!' : (c.dias === 1 ? 'Falta 1 día' : `Faltan ${c.dias} días`);
+    },
+    label: 'Felices fiestas',
+    // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
+    text: 'Gracias por recorrer el camino con nosotros este año. Te deseamos unas fiestas llenas de paz y buenos caminos.',
+    delay: 10000, // el video dura 7 s y termina en la imagen fija; el resto es para leer
+    cta: 'Ver unidades disponibles',
+    href: 'Selectrucks%20Zapata%20-%20Inventario.html',
+    hasta: new Date(2026, 11, 26), // el 26 de diciembre la pestaña se quita sola
   },
-];
+].filter((p) => !p.hasta || new Date() < p.hasta);
 const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
+
+// ─── Cartel del remate: un titular grande «¡Últimas 7 unidades!» y una línea corta ───
+// El listón «¡Se agotan!» de la esquina va en el panel (ver PromoBanner).
+function RemateCartel({ r }) {
+  return (
+    <div className="remate">
+      <h3 className="remate__titulo">
+        <span>¡Últimas</span>
+        <span className="remate__l2"><b>{r.to}</b> unidades!</span>
+      </h3>
+      <p className="remate__sub">{r.texto}</p>
+    </div>
+  );
+}
+
+// ─── Navidad: cuenta regresiva, tracto con el trineo de Santa y escena ──────
+// Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
+// dias: días de calendario que faltan, para los textos («Falta 1 día» todo el 24).
+// d, h, m, s: el reloj exacto de los recuadros (el 24 a las 10:00 marca 00 días 14 horas).
+function cuentaNavidad(now) {
+  if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, dias: 0, d: 0, h: 0, m: 0, s: 0 };
+  let meta = new Date(now.getFullYear(), 11, 25);
+  if (now >= meta) meta = new Date(now.getFullYear() + 1, 11, 25);
+  const dias = Math.round((Date.UTC(meta.getFullYear(), 11, 25) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  let t = Math.max(0, Math.floor((meta - now) / 1000));
+  const d = Math.floor(t / 86400); t -= d * 86400;
+  const h = Math.floor(t / 3600); t -= h * 3600;
+  const m = Math.floor(t / 60);
+  return { hoy: false, dias, d, h, m, s: t - m * 60 };
+}
+
+const Copo = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5" />
+  </svg>
+);
+
+function CuentaRegresiva() {
+  const [c, setC] = React.useState(() => cuentaNavidad(new Date()));
+  React.useEffect(() => {
+    const t = setInterval(() => setC(cuentaNavidad(new Date())), 1000);
+    return () => clearInterval(t);
+  }, []);
+  if (c.hoy) return <p className="navidad__hoy">¡Feliz Navidad!</p>;
+  const cajas = [[c.d, c.d === 1 ? 'día' : 'días'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']];
+  return (
+    <div className="navidad__cuenta" role="timer" aria-label={`${c.dias === 1 ? 'Falta 1 día' : `Faltan ${c.dias} días`} para Navidad`}>
+      <p className="navidad__cuenta-title">Faltan para Navidad</p>
+      <div className="navidad__regalos" aria-hidden="true">
+        {cajas.map(([v, l], i) => (
+          <div key={l} className={`navidad__regalo navidad__regalo--${i}`}>
+            <strong>{pad2(v)}</strong>
+            <span>{l}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Video navideño: el tracto Cascadia plateado jala el trineo de Santa por una carretera nevada de noche.
+// Generado con IA en Canva a partir de la foto del tracto. 7 s sin sonido: el tracto de frente y luego de lado
+// jalando a Santa (sin el final, donde desaparecía el trineo). Se ve completo, sin recortar. Se reproduce una vez y
+// termina fundiéndose en la imagen fija (el tracto y Santa juntos), sin volver a empezar.
+// Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
+const NAVIDAD_VIDEO = {
+  poster: 'assets/navidad/tracto-santa-poster.webp',
+  // MP4 primero (lo reproducen todos los navegadores, también Safari en iPhone, que no siempre reproduce WebM) y WebM
+  // después. Si ninguno se reproduce, se queda la imagen fija (el tracto y Santa juntos).
+  grande: [
+    { src: 'assets/navidad/tracto-santa-960.mp4', type: 'video/mp4' },
+    { src: 'assets/navidad/tracto-santa-960.webm', type: 'video/webm' },
+  ],
+  chico: [
+    { src: 'assets/navidad/tracto-santa-640.mp4', type: 'video/mp4' },
+    { src: 'assets/navidad/tracto-santa-640.webm', type: 'video/webm' },
+  ],
+};
+
+function NavidadVideo({ on }) {
+  const ref = React.useRef(null);
+  const reducido = React.useMemo(() => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const chico = React.useMemo(() => window.matchMedia && window.matchMedia('(max-width: 820px)').matches, []);
+  const [cargar, setCargar] = React.useState(false);
+  const [fin, setFin] = React.useState(false);
+  React.useEffect(() => { if (on) setCargar(true); }, [on]);
+  React.useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (on) {
+      setFin(false);
+      v.muted = true;
+      v.currentTime = 0;
+      const intento = v.play();
+      if (intento) intento.catch(() => {});
+    } else {
+      v.pause();
+    }
+  }, [on, cargar]);
+  if (reducido || !cargar) return <img className="navidad__video" src={NAVIDAD_VIDEO.poster} alt="" />;
+  return (
+    <>
+      <video ref={ref} className="navidad__video" poster={NAVIDAD_VIDEO.poster} muted playsInline preload="auto" aria-hidden="true" onEnded={() => setFin(true)}>
+        {(chico ? NAVIDAD_VIDEO.chico : NAVIDAD_VIDEO.grande).map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+      </video>
+      <img className={`navidad__video navidad__fin ${fin ? 'is-on' : ''}`} src={NAVIDAD_VIDEO.poster} alt="" />
+    </>
+  );
+}
+
+function NavidadSlide({ p, on }) {
+  return (
+    <div className="navidad">
+      <div className="navidad__marco">
+        <div className="navidad__escena" aria-hidden="true">
+          <img className="navidad__fondo" src={NAVIDAD_VIDEO.poster} alt="" />
+          <NavidadVideo on={on} />
+          <div className="navidad__velo" />
+        </div>
+        <div className="navidad__contenido">
+          <div className="navidad__texto">
+            <span className="navidad__tag"><Copo /> {p.label}</span>
+            <h3 className="navidad__titulo">
+              <span className="navidad__marca">Selec<span>Trucks</span> Zapata</span> te desea una <em>feliz Navidad</em>
+            </h3>
+            <p className="navidad__sub">{p.text}</p>
+            <a className="btn btn--red navidad__cta" href={p.href} tabIndex={on ? 0 : -1}>{p.cta} <Icon.Arrow /></a>
+          </div>
+          <CuentaRegresiva />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function PromoGallery({ items, current, active, onSelect, onZoom }) {
   const thumbsRef = React.useRef(null);
@@ -279,8 +403,26 @@ function PromoBanner() {
   const reduced = React.useMemo(
     () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
-  const goSlide = (i, fromEnd = false) => {
-    const n = (i + total) % total;
+  // Pestañas que pasan su fecha «hasta» con la página abierta: se ocultan en ese momento (si no, el 26 la de Navidad
+  // diría «Faltan 364 días»). Un temporizador despierta al banner justo cuando vence la siguiente.
+  const [ahora, setAhora] = React.useState(() => Date.now());
+  const vencida = (i) => !!PROMOS[i].hasta && ahora >= PROMOS[i].hasta.getTime();
+  React.useEffect(() => {
+    const prox = PROMOS.map((p) => p.hasta && p.hasta.getTime()).filter((h) => h && h > ahora);
+    if (!prox.length) return;
+    const t = setTimeout(() => setAhora(Date.now()), Math.min(Math.min(...prox) - Date.now() + 50, 2147483647));
+    return () => clearTimeout(t);
+  }, [ahora]);
+  // La pestaña i, o la siguiente que siga vigente en la dirección dir
+  const siguiente = (i, dir = 1) => {
+    let n = (i + total) % total;
+    for (let k = 0; k < total && vencida(n); k++) n = (n + dir + total) % total;
+    return n;
+  };
+  React.useEffect(() => { if (vencida(index)) goSlide(index + 1, false, 1); }, [ahora]);
+
+  const goSlide = (i, fromEnd = false, dir = 1) => {
+    const n = siguiente(i, dir);
     const g = PROMOS[n].gallery;
     setIndex(n);
     setArt(fromEnd && g ? g.length - 1 : 0);
@@ -290,12 +432,12 @@ function PromoBanner() {
   // Dentro de una galería las flechas avanzan arte por arte; al terminar pasan a la siguiente pestaña
   const step = (dir) => {
     if (arts && art + dir >= 0 && art + dir < arts) { pickArt(art + dir); return; }
-    goSlide(index + dir, dir < 0);
+    goSlide(index + dir, dir < 0, dir);
   };
 
   React.useEffect(() => {
     if (paused || reduced || zoom) return;
-    const t = setTimeout(() => step(1), arts > 1 ? PROMO_ART_DELAY : PROMO_DELAY);
+    const t = setTimeout(() => step(1), arts > 1 ? PROMO_ART_DELAY : (PROMOS[index].delay || PROMO_DELAY));
     return () => clearTimeout(t);
   }, [index, art, paused, run, reduced, zoom]);
 
@@ -315,7 +457,8 @@ function PromoBanner() {
   const onTabKey = (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      const n = (index + (e.key === 'ArrowRight' ? 1 : -1) + total) % total;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const n = siguiente(index + d, d);
       goSlide(n);
       const tabs = e.currentTarget.parentNode.children;
       tabs[n] && tabs[n].focus();
@@ -323,6 +466,7 @@ function PromoBanner() {
   };
 
   const current = PROMOS[index];
+  if (PROMOS.every((p, i) => vencida(i))) return null;
   return (
     <section className="promo" id="promociones" aria-label="Promociones y eventos">
       <div
@@ -347,24 +491,28 @@ function PromoBanner() {
                     id={`promo-slide-${i}`}
                     role="tabpanel"
                     aria-labelledby={`promo-tab-${i}`}
-                    className={`promo-slide promo-slide--${p.type} ${p.gallery ? 'promo-slide--gallery' : ''} ${on ? 'is-active' : ''}`}
+                    className={`promo-slide promo-slide--${p.type} ${p.gallery ? 'promo-slide--gallery' : ''} ${p.remate ? 'promo-slide--remate' : ''} ${on ? 'is-active' : ''}`}
                     aria-hidden={!on}
                   >
+                    {p.type === 'navidad' ? <NavidadSlide p={p} on={on} /> : (<>
                     <div className="promo-slide__media">
                       {p.gallery
                         ? <PromoGallery items={p.gallery} current={pos} active={on} onSelect={pickArt} onZoom={() => setZoom(true)} />
                         : <img src={p.image} alt={p.alt} loading="lazy" style={p.focus ? { objectPosition: p.focus } : undefined} />}
                     </div>
                     <div className="promo-slide__panel">
+                      {p.remate && <span className="promo-slide__liston" aria-hidden="true">{p.remate.liston}</span>}
                       <div className="promo-slide__body">
-                        <span className="promo-slide__tag">{p.label}</span>
+                        <span className={`promo-slide__tag ${p.remate ? 'promo-slide__tag--remate' : ''}`}>{p.label}</span>
                         {p.countLabel ? (
                           <>
-                            <h3 className="promo-slide__headline">
-                              <strong>{p.count || p.gallery.length}</strong> {p.countLabel}
-                            </h3>
-                            <p className="promo-slide__desc">{p.desc}</p>
-                            <p className="promo-slide__stock"><span className="promo-slide__pulse" aria-hidden="true" />{p.text}</p>
+                            {p.remate ? <RemateCartel r={p.remate} /> : (<>
+                              <h3 className="promo-slide__headline">
+                                <strong>{p.count || p.gallery.length}</strong> {p.countLabel}
+                              </h3>
+                              <p className="promo-slide__desc">{p.desc}</p>
+                            </>)}
+                            <p className={`promo-slide__stock ${p.remate ? 'promo-slide__stock--remate' : ''}`}><span className="promo-slide__pulse" aria-hidden="true" />{p.text}</p>
                           </>
                         ) : (
                           <>
@@ -382,7 +530,7 @@ function PromoBanner() {
                       <div className="promo-slide__foot">
                         {p.countLabel && cur ? (
                           <div className="promo-slide__unit" aria-live={on ? 'polite' : undefined}>
-                            <span className="promo-slide__unit-label">Modelo {pad2(pos + 1)} de {pad2(p.gallery.length)}</span>
+                            {!p.remate && <span className="promo-slide__unit-label">Modelo {pad2(pos + 1)} de {pad2(p.gallery.length)}</span>}
                             <strong>{cur.name}</strong>
                             <span className="promo-slide__unit-branch"><Icon.Pin /> Zapata {cur.branch}</span>
                           </div>
@@ -394,6 +542,7 @@ function PromoBanner() {
                         </a>
                       </div>
                     </div>
+                    </>)}
                   </article>
                 );
               })}
@@ -413,6 +562,8 @@ function PromoBanner() {
             {PROMOS.map((p, i) => {
               const on = i === index;
               const n = p.gallery ? p.gallery.length : 1;
+              const sub = typeof p.tabSub === 'function' ? p.tabSub() : p.tabSub;
+              const badge = p.badge ? p.badge() : (p.countLabel ? (p.count || p.gallery.length) : null);
               return (
                 <button
                   key={p.tab}
@@ -421,17 +572,20 @@ function PromoBanner() {
                   aria-selected={on}
                   aria-controls={`promo-slide-${i}`}
                   tabIndex={on ? 0 : -1}
+                  hidden={vencida(i)}
                   className={`promo-tab promo-tab--${p.type} ${on ? 'is-active' : ''}`}
                   onClick={() => goSlide(i)}
                   onKeyDown={onTabKey}
                 >
                   <span className="promo-tab__mark" aria-hidden="true" />
                   <span className="promo-tab__text">
-                    <span className="promo-tab__label">{p.tab}</span>
-                    <span className="promo-tab__sub">{p.tabSub}</span>
+                    <span className="promo-tab__label">
+                      {p.tabShort ? <><span className="promo-tab__largo">{p.tab}</span><span className="promo-tab__corto">{p.tabShort}</span></> : p.tab}
+                    </span>
+                    <span className="promo-tab__sub">{sub}</span>
                   </span>
-                  {p.countLabel && <span className="promo-tab__badge" aria-label={`${p.count || p.gallery.length} unidades`}>{p.count || p.gallery.length}</span>}
-                  <span className="promo-tab__go" aria-hidden="true"><Icon.Arrow /></span>
+                  {badge != null && <span className="promo-tab__badge" aria-label={p.countLabel ? `${badge} unidades` : `${badge} días`}>{badge}</span>}
+                  <span className="promo-tab__go" aria-hidden="true">{p.type === 'navidad' ? <Copo /> : <Icon.Arrow />}</span>
                   <span className="promo-tab__bar" aria-hidden="true">
                     {on && (
                       <span
@@ -439,7 +593,7 @@ function PromoBanner() {
                         style={{
                           '--from': art / n,
                           '--to': (art + 1) / n,
-                          animationDuration: (n > 1 ? PROMO_ART_DELAY : PROMO_DELAY) + 'ms',
+                          animationDuration: (n > 1 ? PROMO_ART_DELAY : (p.delay || PROMO_DELAY)) + 'ms',
                         }}
                       />
                     )}
