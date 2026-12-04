@@ -135,8 +135,11 @@ const PROMOS = [
     // Unidades disponibles: algunos modelos tienen más de una, así que no es el número de artes
     count: 7,
     countLabel: 'unidades en precio especial',
-    // Cartel del remate: al aparecer, el número baja de «from» a «to»
-    remate: { from: 16, to: 7, kicker: 'Últimas unidades' },
+    // Cartel del remate: «from» = unidades al iniciar la promoción, «to» = las que quedan
+    remate: {
+      from: 16, to: 7,
+      texto: 'Tractocamiones seminuevos a precio especial. Pregunta hoy por la tuya antes de que se agoten.',
+    },
     text: 'Hasta agotar existencias',
     cta: 'Me interesa esta unidad',
     // Contacto con la sucursal, el motivo y un mensaje de la unidad del arte actual
@@ -167,33 +170,27 @@ const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
 
-// ─── Cartel del remate: cuántas unidades quedan de las que había ───────────
-// Al aparecer, el número baja de «from» a «to» y los segmentos de las vendidas se apagan uno por uno.
-function RemateCartel({ r, active, reduced }) {
-  const [n, setN] = React.useState(r.to);
-  React.useEffect(() => {
-    if (!active || reduced) { setN(r.to); return undefined; }
-    let v = r.from;
-    setN(v);
-    let t = setTimeout(function tick() {
-      v -= 1; setN(v);
-      if (v > r.to) t = setTimeout(tick, 110);
-    }, 500);
-    return () => clearTimeout(t);
-  }, [active]);
+// ─── Cartel del remate: «¡Solo quedan 7 unidades!» con barra de existencias ───
+// Pensado para el cliente: el número de las que quedan resalta y la barra muestra cuántas ya se vendieron.
+// La barra se llena y el número late al aparecer la pestaña (CSS, con .promo-slide.is-active).
+function RemateCartel({ r }) {
+  const vendidas = r.from - r.to;
   return (
     <div className="remate">
-      <p className="remate__kicker">{r.kicker}</p>
-      <div className="remate__cifra" aria-hidden="true">
-        <b>{n}</b>
-        <span>de {r.from}<br />unidades disponibles</span>
+      <h3 className="remate__titulo">
+        <span className="remate__linea">¡Solo quedan</span>
+        <span className="remate__num"><b>{r.to}</b><span>unidades!</span></span>
+      </h3>
+      <div className="remate__stock">
+        <p className="remate__stock-txt">
+          <span>Ya se vendieron <strong>{vendidas} de {r.from}</strong></span>
+          <span className="remate__agotan">¡Se agotan!</span>
+        </p>
+        <div className="remate__barra" role="img" aria-label={`Vendidas ${vendidas} de ${r.from}`}>
+          <i style={{ '--p': vendidas / r.from }} />
+        </div>
       </div>
-      <div className="remate__barra" aria-hidden="true">
-        {Array.from({ length: r.from }, (_, i) => <i key={i} className={i < n ? 'is-on' : ''} />)}
-      </div>
-      <p className="remate__caption">
-        Pasamos de {r.from} a <strong>solo {r.to} unidades</strong> en precio especial.
-      </p>
+      <p className="remate__caption">{r.texto}</p>
     </div>
   );
 }
@@ -246,8 +243,8 @@ function CuentaRegresiva() {
 const NAVIDAD_VIDEO = {
   poster: 'assets/navidad/tracto-santa-poster.webp',
   // Solo WebM: la entrega a Marketing no admite .mp4. Si el navegador no lo reproduce, se queda la imagen fija.
-  grande: [{ src: 'assets/navidad/tracto-santa-1280.webm', type: 'video/webm' }],
-  chico: [{ src: 'assets/navidad/tracto-santa-854.webm', type: 'video/webm' }],
+  grande: [{ src: 'assets/navidad/tracto-santa-960.webm', type: 'video/webm' }],
+  chico: [{ src: 'assets/navidad/tracto-santa-640.webm', type: 'video/webm' }],
 };
 
 function NavidadVideo({ on }) {
@@ -484,13 +481,13 @@ function PromoBanner() {
                         <span className={`promo-slide__tag ${p.remate ? 'promo-slide__tag--remate' : ''}`}>{p.label}</span>
                         {p.countLabel ? (
                           <>
-                            {p.remate ? <RemateCartel r={p.remate} active={on} reduced={reduced} /> : (<>
+                            {p.remate ? <RemateCartel r={p.remate} /> : (<>
                               <h3 className="promo-slide__headline">
                                 <strong>{p.count || p.gallery.length}</strong> {p.countLabel}
                               </h3>
                               <p className="promo-slide__desc">{p.desc}</p>
                             </>)}
-                            <p className="promo-slide__stock"><span className="promo-slide__pulse" aria-hidden="true" />{p.text}</p>
+                            <p className={`promo-slide__stock ${p.remate ? 'promo-slide__stock--remate' : ''}`}><span className="promo-slide__pulse" aria-hidden="true" />{p.text}</p>
                           </>
                         ) : (
                           <>
