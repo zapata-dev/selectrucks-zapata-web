@@ -136,7 +136,7 @@ const PROMOS = [
     count: 7,
     countLabel: 'unidades en precio especial',
     // Cartel del remate: al aparecer, el número baja de «from» a «to»
-    remate: { from: 16, to: 7, kicker: '¡Se están yendo!' },
+    remate: { from: 16, to: 7, kicker: 'Últimas unidades' },
     text: 'Hasta agotar existencias',
     cta: 'Me interesa esta unidad',
     // Contacto con la sucursal, el motivo y un mensaje de la unidad del arte actual
@@ -155,9 +155,9 @@ const PROMOS = [
       return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.d} ${c.d === 1 ? 'día' : 'días'}`;
     },
     badge: () => { const c = cuentaNavidad(new Date()); return c.hoy ? null : c.d; },
-    label: 'Diciembre en SelecTrucks Zapata',
-    title: '¡Ya es mes navideño!',
-    text: 'Este año Santa cambió los renos por un tracto.',
+    label: 'Felices fiestas',
+    // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
+    text: 'Gracias por recorrer el camino con nosotros este año. Les deseamos unas fiestas llenas de paz y buenos caminos.',
     delay: 10000, // lo que dura el video
     cta: 'Ver unidades disponibles',
     href: 'Selectrucks%20Zapata%20-%20Inventario.html',
@@ -167,44 +167,32 @@ const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
 
-// ─── Cartel del remate: «16» tachado que cae a un «7» gigante ──────────────
-const REMATE_BURST = Array.from({ length: 36 }, (_, i) => {
-  const a = (Math.PI * 2 * i) / 36;
-  const r = i % 2 ? 41 : 50;
-  return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`;
-}).join(' ');
-
+// ─── Cartel del remate: cuántas unidades quedan de las que había ───────────
+// Al aparecer, el número baja de «from» a «to» y los segmentos de las vendidas se apagan uno por uno.
 function RemateCartel({ r, active, reduced }) {
   const [n, setN] = React.useState(r.to);
-  const [landed, setLanded] = React.useState(true);
   React.useEffect(() => {
-    if (!active || reduced) { setN(r.to); setLanded(true); return undefined; }
-    // Arranca en «from» y baja de uno en uno hasta «to»
+    if (!active || reduced) { setN(r.to); return undefined; }
     let v = r.from;
-    setN(v); setLanded(false);
+    setN(v);
     let t = setTimeout(function tick() {
       v -= 1; setN(v);
-      if (v > r.to) t = setTimeout(tick, 95);
-      else setLanded(true);
-    }, 650);
+      if (v > r.to) t = setTimeout(tick, 110);
+    }, 500);
     return () => clearTimeout(t);
   }, [active]);
   return (
-    <div className={`remate ${landed ? 'is-landed' : ''}`}>
+    <div className="remate">
       <p className="remate__kicker">{r.kicker}</p>
-      <div className="remate__row" aria-hidden="true">
-        <span className="remate__from">{r.from}</span>
-        <svg className="remate__arrow" viewBox="0 0 64 44" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M4 8 Q22 44 54 26" /><path d="M40 20 L55 25 L48 39" />
-        </svg>
-        <span className="remate__to">
-          <svg className="remate__burst" viewBox="0 0 100 100"><polygon points={REMATE_BURST} /></svg>
-          <b>{n}</b>
-          <small>unidades</small>
-        </span>
+      <div className="remate__cifra" aria-hidden="true">
+        <b>{n}</b>
+        <span>de {r.from}<br />unidades disponibles</span>
+      </div>
+      <div className="remate__barra" aria-hidden="true">
+        {Array.from({ length: r.from }, (_, i) => <i key={i} className={i < n ? 'is-on' : ''} />)}
       </div>
       <p className="remate__caption">
-        Pasamos de {r.from} unidades disponibles a <strong>solo {r.to}</strong> en precio especial.
+        Pasamos de {r.from} a <strong>solo {r.to} unidades</strong> en precio especial.
       </p>
     </div>
   );
@@ -239,15 +227,10 @@ function CuentaRegresiva() {
   const cajas = [[c.d, c.d === 1 ? 'día' : 'días'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']];
   return (
     <div className="navidad__cuenta" role="timer" aria-label={`Faltan ${c.d} días para Navidad`}>
-      <p className="navidad__cuenta-title">Cuenta regresiva para Navidad</p>
+      <p className="navidad__cuenta-title">Faltan para Navidad</p>
       <div className="navidad__regalos" aria-hidden="true">
         {cajas.map(([v, l], i) => (
           <div key={l} className={`navidad__regalo navidad__regalo--${i}`}>
-            <svg className="navidad__lazo" viewBox="0 0 48 22">
-              <path d="M24 14 C14 2 4 4 6 12 C8 18 18 17 24 14 Z" />
-              <path d="M24 14 C34 2 44 4 42 12 C40 18 30 17 24 14 Z" />
-              <circle cx="24" cy="14" r="4" />
-            </svg>
             <strong>{pad2(v)}</strong>
             <span>{l}</span>
           </div>
@@ -294,10 +277,6 @@ function NavidadVideo({ on }) {
 }
 
 function NavidadSlide({ p, on }) {
-  // Copos con posiciones fijas (se ven aleatorios, pero no cambian al redibujar)
-  const copos = React.useMemo(() => Array.from({ length: 28 }, (_, i) => ({
-    left: (i * 37 + 11) % 100, size: 2 + ((i * 7) % 4), dur: 7 + ((i * 13) % 7), delay: -((i * 29) % 13),
-  })), []);
   return (
     <div className="navidad">
       <div className="navidad__marco">
@@ -305,18 +284,12 @@ function NavidadSlide({ p, on }) {
           <NavidadVideo on={on} />
           <div className="navidad__velo" />
         </div>
-        <div className="navidad__nieve" aria-hidden="true">
-          {copos.map((c, i) => (
-            <span key={i} style={{ left: c.left + '%', width: c.size, height: c.size, animationDuration: c.dur + 's', animationDelay: c.delay + 's' }} />
-          ))}
-        </div>
-        <div className="navidad__foquitos" aria-hidden="true">
-          {Array.from({ length: 22 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 4) * 0.35}s` }} />)}
-        </div>
         <div className="navidad__contenido">
           <div className="navidad__texto">
             <span className="navidad__tag"><Copo /> {p.label}</span>
-            <h3 className="navidad__titulo">{p.title.replace(' navideño!', '')} <em>navideño!</em></h3>
+            <h3 className="navidad__titulo">
+              <span className="navidad__marca">Selec<span>Trucks</span> Zapata</span> te desea una <em>feliz Navidad</em>
+            </h3>
             <p className="navidad__sub">{p.text}</p>
             <a className="btn btn--red navidad__cta" href={p.href} tabIndex={on ? 0 : -1}>{p.cta} <Icon.Arrow /></a>
           </div>
