@@ -43,12 +43,13 @@
   ];
 
   // Video navideño: una sola toma de 4 s, sin sonido. Se reproduce una vez y termina en la imagen fija.
-  // Solo WebM por ahora; si el navegador no lo reproduce, se queda la imagen fija (el tracto y Santa juntos).
-  // Si se agrega una versión MP4, va primero en cada lista. «chico» es para pantallas de 820 px o menos.
+  // MP4 primero (lo reproducen todos los navegadores, también Safari en iPhone, que no siempre reproduce WebM) y WebM
+  // después. Si ninguno se reproduce, se queda la imagen fija (el tracto y Santa juntos).
+  // «chico» es para pantallas de 820 px o menos.
   var VIDEO_NAVIDAD = {
     poster: 'assets/navidad/tracto-santa-poster.webp',
-    grande: ['assets/navidad/tracto-santa-960.webm'],
-    chico: ['assets/navidad/tracto-santa-640.webm']
+    grande: ['assets/navidad/tracto-santa-960.mp4', 'assets/navidad/tracto-santa-960.webm'],
+    chico: ['assets/navidad/tracto-santa-640.mp4', 'assets/navidad/tracto-santa-640.webm']
   };
 
   // Pestañas del banner, en orden.
@@ -83,7 +84,7 @@
       tab: 'Navidad',
       tabSub: function () {
         var c = cuentaNavidad(new Date());
-        return c.hoy ? '¡Hoy es Navidad!' : 'Faltan ' + c.d + (c.d === 1 ? ' día' : ' días');
+        return c.hoy ? '¡Hoy es Navidad!' : 'Faltan ' + c.dias + (c.dias === 1 ? ' día' : ' días');
       },
       label: 'Felices fiestas',
       // Título fijo: «SelecTrucks Zapata te desea una feliz Navidad»
@@ -107,15 +108,18 @@
   }
 
   // Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
+  // dias: días de calendario que faltan, para los textos («Faltan 1 día» todo el 24).
+  // d, h, m, s: el reloj exacto de los recuadros (el 24 a las 10:00 marca 00 días 14 horas).
   function cuentaNavidad(now) {
-    if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, d: 0, h: 0, m: 0, s: 0 };
+    if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, dias: 0, d: 0, h: 0, m: 0, s: 0 };
     var meta = new Date(now.getFullYear(), 11, 25);
     if (now >= meta) meta = new Date(now.getFullYear() + 1, 11, 25);
+    var dias = Math.round((Date.UTC(meta.getFullYear(), 11, 25) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
     var t = Math.max(0, Math.floor((meta - now) / 1000));
     var d = Math.floor(t / 86400); t -= d * 86400;
     var h = Math.floor(t / 3600); t -= h * 3600;
     var m = Math.floor(t / 60);
-    return { hoy: false, d: d, h: h, m: m, s: t - m * 60 };
+    return { hoy: false, dias: dias, d: d, h: h, m: m, s: t - m * 60 };
   }
 
   var ICON = {
@@ -199,11 +203,13 @@
            '</article>';
   }
 
+  function textoCuenta(c) { return 'Faltan ' + c.dias + (c.dias === 1 ? ' día' : ' días') + ' para Navidad'; }
+
   function cuentaHTML() {
     var c = cuentaNavidad(new Date());
     if (c.hoy) return '<p class="navidad__hoy">¡Feliz Navidad!</p>';
     var cajas = [['d', c.d, c.d === 1 ? 'día' : 'días'], ['h', c.h, 'horas'], ['m', c.m, 'min'], ['s', c.s, 'seg']];
-    return '<div class="navidad__cuenta" role="timer" aria-label="Faltan ' + c.d + ' días para Navidad">' +
+    return '<div class="navidad__cuenta" role="timer" aria-label="' + esc(textoCuenta(c)) + '">' +
              '<p class="navidad__cuenta-title">Faltan para Navidad</p>' +
              '<div class="navidad__regalos" aria-hidden="true">' +
                cajas.map(function (x, k) {
@@ -284,8 +290,10 @@
 
     function arts() { var g = PROMOS[state.index].gallery; return g ? g.length : 0; }
 
-    function goSlide(i, fromEnd) {
+    // Salta las pestañas ocultas (las que ya pasaron su fecha «hasta»), en la dirección en que se va
+    function goSlide(i, fromEnd, dir) {
       var n = (i + total) % total;
+      for (var k = 0; k < total && tabs[n].hidden; k++) n = (n + (dir || 1) + total) % total;
       var g = PROMOS[n].gallery;
       state.index = n;
       state.art = fromEnd && g ? g.length - 1 : 0;
@@ -296,7 +304,7 @@
     function step(dir) {
       var n = arts();
       if (n > 1 && state.art + dir >= 0 && state.art + dir < n) { pickArt(state.art + dir); return; }
-      goSlide(state.index + dir, dir < 0);
+      goSlide(state.index + dir, dir < 0, dir);
     }
 
     function schedule() {
@@ -424,21 +432,35 @@
       schedule();
     }
 
-    /* Cuenta regresiva: se actualiza cada segundo (recuadros y texto de la pestaña) */
+    /* Cada segundo: oculta las pestañas que ya pasaron su fecha «hasta» (por si la página se quedó abierta) y
+       actualiza la cuenta regresiva (recuadros y texto de la pestaña) */
     function tick() {
+      var ahora = new Date();
       PROMOS.forEach(function (p, i) {
-        if (p.type !== 'navidad') return;
+        if (!p.hasta || tabs[i].hidden || ahora < p.hasta) return;
+        tabs[i].hidden = true;
+        if (PROMOS.every(function (q, k) { return tabs[k].hidden; })) {
+          clearTimeout(timer);
+          var v = slides[i].querySelector('video');
+          if (v) v.pause();
+          root.hidden = true;
+        } else if (state.index === i) {
+          goSlide(i + 1, false, 1);
+        }
+      });
+      PROMOS.forEach(function (p, i) {
+        if (p.type !== 'navidad' || tabs[i].hidden) return;
         tabs[i].querySelector('.promo-tab__sub').textContent = subOf(p);
         var cuenta = slides[i].querySelector('.navidad__cuenta');
         if (!cuenta) return;
         var c = cuentaNavidad(new Date());
         if (c.hoy) { cuenta.outerHTML = cuentaHTML(); return; }
-        cuenta.setAttribute('aria-label', 'Faltan ' + c.d + ' días para Navidad');
+        cuenta.setAttribute('aria-label', textoCuenta(c));
         ['d', 'h', 'm', 's'].forEach(function (k) { cuenta.querySelector('[data-c="' + k + '"]').textContent = pad2(c[k]); });
         cuenta.querySelector('[data-l="d"]').textContent = c.d === 1 ? 'día' : 'días';
       });
     }
-    if (PROMOS.some(function (p) { return p.type === 'navidad'; })) setInterval(tick, 1000);
+    if (PROMOS.some(function (p) { return p.type === 'navidad' || p.hasta; })) setInterval(tick, 1000);
 
     /* Vista en grande */
     function openZoom() {
@@ -535,7 +557,8 @@
       if (e.target.getAttribute('role') === 'tab') {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
-          goSlide(state.index + (e.key === 'ArrowRight' ? 1 : -1));
+          var d = e.key === 'ArrowRight' ? 1 : -1;
+          goSlide(state.index + d, false, d);
           tabs[state.index].focus();
         }
         return;

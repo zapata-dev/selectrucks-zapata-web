@@ -11,7 +11,8 @@ librería.
 - **Navidad:** «SelecTrucks Zapata te desea una feliz Navidad», un texto corto, cuenta regresiva y el botón «Ver unidades
   disponibles» (lleva al Inventario). Trae un video de 4 segundos sin sonido: el tracto jala el trineo de Santa en una
   carretera nevada. Se reproduce una vez y termina en una imagen fija con el tracto y Santa juntos. El video solo se
-  descarga cuando alguien abre la pestaña. **La pestaña se quita sola el 26 de diciembre de 2026.**
+  descarga cuando alguien abre la pestaña. «Faltan N días» cuenta días de calendario (todo el 24 dice «Faltan 1 día»).
+  **La pestaña se quita sola el 26 de diciembre de 2026**, aunque la página se haya quedado abierta desde antes.
 
 Funciona en computadora y en celular, y cabe en una pantalla.
 
@@ -23,16 +24,20 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 | `banner-promociones.css` | Estilos. Todos están bajo la clase `.stz-promo`, así que no afectan al resto del sitio y el sitio no los afecta. |
 | `banner-promociones.js` | Arma el banner y lo mueve. Textos, artes y las ligas de Contacto e Inventario están en la sección **CONFIGURACIÓN**, al inicio. |
 | `assets/promo-especial/` | Los 7 artes de Promoción especial, en WebP. |
-| `assets/navidad/` | El video navideño en WebM (960 px para computadora, 640 px para celular) y su imagen fija. |
+| `assets/navidad/` | El video navideño en MP4 y en WebM (960 px para computadora, 640 px para celular) y su imagen fija. Los archivos van directamente en esta carpeta, sin subcarpetas. |
 
 ### Peso
 
 | Qué | Peso | Cuándo se descarga |
 |---|---|---|
-| `banner-promociones.css` y `.js` | ~64 KB | Al abrir la página |
+| `banner-promociones.css` y `.js` | ~65 KB | Al abrir la página |
 | Artes de la promoción (7) | ~600 KB | Al abrir la página (primero el que se ve y el siguiente) |
 | Imagen fija de Navidad | 24 KB | Al abrir la página |
-| Video navideño | 294 KB en computadora, 168 KB en celular | Solo si se abre la pestaña Navidad |
+| Video navideño (MP4) | 641 KB en computadora, 355 KB en celular | Solo si se abre la pestaña Navidad |
+
+El MP4 va primero porque lo reproducen todos los navegadores, también Safari en iPhone (que no siempre reproduce
+WebM). El WebM (294 KB y 168 KB) es el respaldo: solo se descarga si el navegador no puede con el MP4. Si ninguno se
+reproduce, se ve la imagen fija.
 
 ## Cómo verlo
 
@@ -46,7 +51,7 @@ campos ya llenos.
 
    ```html
    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-   <link rel="stylesheet" href="banner-promociones.css">
+   <link rel="stylesheet" href="banner-promociones.css?v=20261204">
    ```
 
 3. Donde va el banner, justo debajo del menú:
@@ -58,8 +63,13 @@ campos ya llenos.
 4. Al final del `<body>`:
 
    ```html
-   <script src="banner-promociones.js"></script>
+   <script src="banner-promociones.js?v=20261204"></script>
    ```
+
+   **Importante, por la caché:** cada vez que reemplacen `banner-promociones.js` o `banner-promociones.css`, cambien
+   el `?v=` de las dos líneas (por ejemplo, a la fecha del cambio: `?v=20261215`). Si no, los navegadores que ya
+   visitaron el sitio pueden seguir usando la versión anterior guardada y mostrar, por ejemplo, «16 unidades» en lugar
+   de «¡Últimas 7 unidades!».
 
 5. Si el menú del sitio queda fijo encima del contenido, díganle al banner cuánto mide, para que ocupe la pantalla
    debajo de él (80px es un ejemplo):

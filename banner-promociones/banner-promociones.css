@@ -129,6 +129,8 @@
 /* Pestañas: verde lima de marca, muy visibles; la que se está viendo pasa a blanco */
 .stz-promo .promo-tabs { flex-shrink: 0; height: var(--tabs-h); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; padding: 10px; background: var(--black); }
 .stz-promo .promo-tab { position: relative; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-radius: 10px; background: var(--lime); color: var(--black); text-align: left; overflow: hidden; transition: background .25s ease, transform .2s ease, box-shadow .2s ease; }
+/* Pestaña vencida (pasó su fecha «hasta» con la página abierta) */
+.stz-promo .promo-tab[hidden] { display: none; }
 .stz-promo .promo-tab:hover { background: #e6ff4d; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(214,255,0,0.25); }
 .stz-promo .promo-tab.is-active { background: #ffc400; color: var(--black); box-shadow: 0 0 0 2px #ffe066, 0 10px 28px rgba(255,196,0,0.45); }
 .stz-promo .promo-tab.is-active:hover { background: #ffcf26; }

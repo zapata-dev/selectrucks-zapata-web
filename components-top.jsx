@@ -152,7 +152,7 @@ const PROMOS = [
     tab: 'Navidad',
     tabSub: () => {
       const c = cuentaNavidad(new Date());
-      return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.d} ${c.d === 1 ? 'día' : 'días'}`;
+      return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.dias} ${c.dias === 1 ? 'día' : 'días'}`;
     },
     label: 'Felices fiestas',
     // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
@@ -183,15 +183,18 @@ function RemateCartel({ r }) {
 
 // ─── Navidad: cuenta regresiva, tracto con el trineo de Santa y escena ──────
 // Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
+// dias: días de calendario que faltan, para los textos («Faltan 1 día» todo el 24).
+// d, h, m, s: el reloj exacto de los recuadros (el 24 a las 10:00 marca 00 días 14 horas).
 function cuentaNavidad(now) {
-  if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, d: 0, h: 0, m: 0, s: 0 };
+  if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, dias: 0, d: 0, h: 0, m: 0, s: 0 };
   let meta = new Date(now.getFullYear(), 11, 25);
   if (now >= meta) meta = new Date(now.getFullYear() + 1, 11, 25);
+  const dias = Math.round((Date.UTC(meta.getFullYear(), 11, 25) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
   let t = Math.max(0, Math.floor((meta - now) / 1000));
   const d = Math.floor(t / 86400); t -= d * 86400;
   const h = Math.floor(t / 3600); t -= h * 3600;
   const m = Math.floor(t / 60);
-  return { hoy: false, d, h, m, s: t - m * 60 };
+  return { hoy: false, dias, d, h, m, s: t - m * 60 };
 }
 
 const Copo = () => (
@@ -209,7 +212,7 @@ function CuentaRegresiva() {
   if (c.hoy) return <p className="navidad__hoy">¡Feliz Navidad!</p>;
   const cajas = [[c.d, c.d === 1 ? 'día' : 'días'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']];
   return (
-    <div className="navidad__cuenta" role="timer" aria-label={`Faltan ${c.d} días para Navidad`}>
+    <div className="navidad__cuenta" role="timer" aria-label={`Faltan ${c.dias} ${c.dias === 1 ? 'día' : 'días'} para Navidad`}>
       <p className="navidad__cuenta-title">Faltan para Navidad</p>
       <div className="navidad__regalos" aria-hidden="true">
         {cajas.map(([v, l], i) => (
@@ -229,10 +232,16 @@ function CuentaRegresiva() {
 // Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
 const NAVIDAD_VIDEO = {
   poster: 'assets/navidad/tracto-santa-poster.webp',
-  // Solo WebM por ahora: la entrega a Marketing no admite .mp4. Si el navegador no lo reproduce, se queda la imagen
-  // fija (el tracto y Santa juntos). Para el iPhone falta agregar la versión MP4 (ver el PR).
-  grande: [{ src: 'assets/navidad/tracto-santa-960.webm', type: 'video/webm' }],
-  chico: [{ src: 'assets/navidad/tracto-santa-640.webm', type: 'video/webm' }],
+  // MP4 primero (lo reproducen todos los navegadores, también Safari en iPhone, que no siempre reproduce WebM) y WebM
+  // después. Si ninguno se reproduce, se queda la imagen fija (el tracto y Santa juntos).
+  grande: [
+    { src: 'assets/navidad/tracto-santa-960.mp4', type: 'video/mp4' },
+    { src: 'assets/navidad/tracto-santa-960.webm', type: 'video/webm' },
+  ],
+  chico: [
+    { src: 'assets/navidad/tracto-santa-640.mp4', type: 'video/mp4' },
+    { src: 'assets/navidad/tracto-santa-640.webm', type: 'video/webm' },
+  ],
 };
 
 function NavidadVideo({ on }) {
@@ -392,8 +401,26 @@ function PromoBanner() {
   const reduced = React.useMemo(
     () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
-  const goSlide = (i, fromEnd = false) => {
-    const n = (i + total) % total;
+  // Pestañas que pasan su fecha «hasta» con la página abierta: se ocultan en ese momento (si no, el 26 la de Navidad
+  // diría «Faltan 364 días»). Un temporizador despierta al banner justo cuando vence la siguiente.
+  const [ahora, setAhora] = React.useState(() => Date.now());
+  const vencida = (i) => !!PROMOS[i].hasta && ahora >= PROMOS[i].hasta.getTime();
+  React.useEffect(() => {
+    const prox = PROMOS.map((p) => p.hasta && p.hasta.getTime()).filter((h) => h && h > ahora);
+    if (!prox.length) return;
+    const t = setTimeout(() => setAhora(Date.now()), Math.min(Math.min(...prox) - Date.now() + 50, 2147483647));
+    return () => clearTimeout(t);
+  }, [ahora]);
+  // La pestaña i, o la siguiente que siga vigente en la dirección dir
+  const siguiente = (i, dir = 1) => {
+    let n = (i + total) % total;
+    for (let k = 0; k < total && vencida(n); k++) n = (n + dir + total) % total;
+    return n;
+  };
+  React.useEffect(() => { if (vencida(index)) goSlide(index + 1, false, 1); }, [ahora]);
+
+  const goSlide = (i, fromEnd = false, dir = 1) => {
+    const n = siguiente(i, dir);
     const g = PROMOS[n].gallery;
     setIndex(n);
     setArt(fromEnd && g ? g.length - 1 : 0);
@@ -403,7 +430,7 @@ function PromoBanner() {
   // Dentro de una galería las flechas avanzan arte por arte; al terminar pasan a la siguiente pestaña
   const step = (dir) => {
     if (arts && art + dir >= 0 && art + dir < arts) { pickArt(art + dir); return; }
-    goSlide(index + dir, dir < 0);
+    goSlide(index + dir, dir < 0, dir);
   };
 
   React.useEffect(() => {
@@ -428,7 +455,8 @@ function PromoBanner() {
   const onTabKey = (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      const n = (index + (e.key === 'ArrowRight' ? 1 : -1) + total) % total;
+      const d = e.key === 'ArrowRight' ? 1 : -1;
+      const n = siguiente(index + d, d);
       goSlide(n);
       const tabs = e.currentTarget.parentNode.children;
       tabs[n] && tabs[n].focus();
@@ -436,6 +464,7 @@ function PromoBanner() {
   };
 
   const current = PROMOS[index];
+  if (PROMOS.every((p, i) => vencida(i))) return null;
   return (
     <section className="promo" id="promociones" aria-label="Promociones y eventos">
       <div
@@ -541,6 +570,7 @@ function PromoBanner() {
                   aria-selected={on}
                   aria-controls={`promo-slide-${i}`}
                   tabIndex={on ? 0 : -1}
+                  hidden={vencida(i)}
                   className={`promo-tab promo-tab--${p.type} ${on ? 'is-active' : ''}`}
                   onClick={() => goSlide(i)}
                   onKeyDown={onTabKey}
