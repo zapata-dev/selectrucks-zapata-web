@@ -42,7 +42,8 @@
     { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: 'assets/promo-especial/08-cascadia-2020-queretaro.webp' }
   ];
 
-  // Video navideño: una sola toma de 4 s, sin sonido. Se reproduce una vez y termina en la imagen fija.
+  // Video navideño: 7 s sin sonido (el tracto de frente y luego de lado jalando a Santa), completo y sin recortar.
+  // Se reproduce una vez y termina en la imagen fija.
   // MP4 primero (lo reproducen todos los navegadores, también Safari en iPhone, que no siempre reproduce WebM) y WebM
   // después. Si ninguno se reproduce, se queda la imagen fija (el tracto y Santa juntos).
   // «chico» es para pantallas de 820 px o menos.
@@ -223,6 +224,7 @@
     return '<article id="promo-slide-' + i + '" role="tabpanel" aria-labelledby="promo-tab-' + i + '" class="promo-slide promo-slide--navidad">' +
              '<div class="navidad"><div class="navidad__marco">' +
                '<div class="navidad__escena" aria-hidden="true">' +
+                 '<img class="navidad__fondo" src="' + esc(IMAGENES + VIDEO_NAVIDAD.poster) + '" alt="">' +
                  '<img class="navidad__video" src="' + esc(IMAGENES + VIDEO_NAVIDAD.poster) + '" alt="">' +
                  '<div class="navidad__velo"></div>' +
                '</div>' +

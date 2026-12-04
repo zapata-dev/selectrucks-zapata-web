@@ -157,7 +157,7 @@ const PROMOS = [
     label: 'Felices fiestas',
     // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
     text: 'Gracias por recorrer el camino con nosotros este año. Te deseamos unas fiestas llenas de paz y buenos caminos.',
-    delay: 10000, // el video dura 4 s y termina en la imagen fija; el resto es para leer
+    delay: 10000, // el video dura 7 s y termina en la imagen fija; el resto es para leer
     cta: 'Ver unidades disponibles',
     href: 'Selectrucks%20Zapata%20-%20Inventario.html',
     hasta: new Date(2026, 11, 26), // el 26 de diciembre la pestaña se quita sola
@@ -227,8 +227,9 @@ function CuentaRegresiva() {
 }
 
 // Video navideño: el tracto Cascadia plateado jala el trineo de Santa por una carretera nevada de noche.
-// Generado con IA en Canva a partir de la foto del tracto. Una sola toma de 4 s, sin sonido y sin cortes:
-// se reproduce una vez y termina fundiéndose en la imagen fija (el tracto y Santa juntos), sin volver a empezar.
+// Generado con IA en Canva a partir de la foto del tracto. 7 s sin sonido: el tracto de frente y luego de lado
+// jalando a Santa (sin el final, donde desaparecía el trineo). Se ve completo, sin recortar. Se reproduce una vez y
+// termina fundiéndose en la imagen fija (el tracto y Santa juntos), sin volver a empezar.
 // Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
 const NAVIDAD_VIDEO = {
   poster: 'assets/navidad/tracto-santa-poster.webp',
@@ -280,6 +281,7 @@ function NavidadSlide({ p, on }) {
     <div className="navidad">
       <div className="navidad__marco">
         <div className="navidad__escena" aria-hidden="true">
+          <img className="navidad__fondo" src={NAVIDAD_VIDEO.poster} alt="" />
           <NavidadVideo on={on} />
           <div className="navidad__velo" />
         </div>

@@ -9,8 +9,8 @@ librería.
   Cascadia 2020 de Querétaro. Los artes pasan solos cada 2 segundos, con flechas, miniaturas y vista en grande.
 - **Botón «Me interesa esta unidad»:** abre Contacto con la sucursal, el motivo y el mensaje de la unidad ya escritos.
 - **Navidad:** «SelecTrucks Zapata te desea una feliz Navidad», un texto corto, cuenta regresiva y el botón «Ver unidades
-  disponibles» (lleva al Inventario). Trae un video de 4 segundos sin sonido: el tracto jala el trineo de Santa en una
-  carretera nevada. Se reproduce una vez y termina en una imagen fija con el tracto y Santa juntos. El video solo se
+  disponibles» (lleva al Inventario). Trae un video de 7 segundos sin sonido: el tracto llega de frente y luego jala el trineo
+  de Santa en una carretera nevada. Se ve completo, sin recortar. Se reproduce una vez y termina en una imagen fija con el tracto y Santa juntos. El video solo se
   descarga cuando alguien abre la pestaña. «Faltan N días» cuenta días de calendario (todo el 24 dice «Faltan 1 día»).
   **La pestaña se quita sola el 26 de diciembre de 2026**, aunque la página se haya quedado abierta desde antes.
 
@@ -33,10 +33,10 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 | `banner-promociones.css` y `.js` | ~65 KB | Al abrir la página |
 | Artes de la promoción (7) | ~600 KB | Al abrir la página (primero el que se ve y el siguiente) |
 | Imagen fija de Navidad | 24 KB | Al abrir la página |
-| Video navideño (MP4) | 641 KB en computadora, 355 KB en celular | Solo si se abre la pestaña Navidad |
+| Video navideño (MP4) | 987 KB en computadora, 537 KB en celular | Solo si se abre la pestaña Navidad |
 
 El MP4 va primero porque lo reproducen todos los navegadores, también Safari en iPhone (que no siempre reproduce
-WebM). El WebM (294 KB y 168 KB) es el respaldo: solo se descarga si el navegador no puede con el MP4. Si ninguno se
+WebM). El WebM (450 KB y 253 KB) es el respaldo: solo se descarga si el navegador no puede con el MP4. Si ninguno se
 reproduce, se ve la imagen fija.
 
 ## Cómo verlo
