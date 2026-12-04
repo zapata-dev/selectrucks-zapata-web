@@ -112,18 +112,19 @@ function Navbar({ onContact, onBranch }) {
 // branch: la sucursal como la dice el arte · form: su nombre en el formulario de Contacto, solo si es distinto.
 // Las de Zapopan van a «Guadalajara Otero», para que el prospecto le llegue a un vendedor de Zapopan
 // («Guadalajara» es otra sucursal, la de R. Michel).
+// Quedan 7 unidades: 6 de Zapopan (estos artes) y 1 de Querétaro. Las de Tlalnepantla ya no están en el remate.
+// Querétaro: su arte traía la Cascadia azul, que ya se vendió; la que queda (…LT6524) es blanca. Cuando lleguen
+// sus fotos, se agrega aquí su arte con branch: 'Querétaro'.
 const PROMO_ESPECIAL = [
   { name: 'Cascadia 2017',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '01-cascadia-2017-zapopan.webp' },
-  { name: 'Cascadia 2017',         branch: 'Tlalnepantla',                                   file: '02-cascadia-2017-tlalnepantla.webp' },
   { name: 'Cascadia 2012',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '03-cascadia-2012-zapopan.webp' },
   { name: 'Cascadia 2021',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '04-cascadia-2021-zapopan.webp' },
   { name: 'LT Hi Rise Euro 2022',  branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '05-lt-hi-rise-euro-2022-zapopan.webp' },
   { name: 'VNL64T 2019',           branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '06-vnl64t-2019-zapopan.webp' },
   { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: '07-cascadia-2018-zapopan.webp' },
-  { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: '08-cascadia-2020-queretaro.webp' },
-  { name: 'Cascadia 2016',         branch: 'Tlalnepantla',                                   file: '10-cascadia-2016-tlalnepantla.webp' },
 ].map((a) => ({ ...a, image: 'assets/promo-especial/' + a.file }));
 
+// hasta: el anuncio deja de verse desde esa fecha (hora del navegador)
 const PROMOS = [
   {
     type: 'promo',
@@ -154,15 +155,15 @@ const PROMOS = [
       const c = cuentaNavidad(new Date());
       return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.d} ${c.d === 1 ? 'día' : 'días'}`;
     },
-    badge: () => { const c = cuentaNavidad(new Date()); return c.hoy ? null : c.d; },
     label: 'Felices fiestas',
     // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
-    text: 'Gracias por recorrer el camino con nosotros este año. Les deseamos unas fiestas llenas de paz y buenos caminos.',
-    delay: 10000, // lo que dura el video
+    text: 'Gracias por recorrer el camino con nosotros este año. Te deseamos unas fiestas llenas de paz y buenos caminos.',
+    delay: 10000, // el video dura 4 s y termina en la imagen fija; el resto es para leer
     cta: 'Ver unidades disponibles',
     href: 'Selectrucks%20Zapata%20-%20Inventario.html',
+    hasta: new Date(2026, 11, 26), // el 26 de diciembre la pestaña se quita sola
   },
-];
+].filter((p) => !p.hasta || new Date() < p.hasta);
 const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -224,11 +225,13 @@ function CuentaRegresiva() {
 }
 
 // Video navideño: el tracto Cascadia plateado jala el trineo de Santa por una carretera nevada de noche.
-// Generado con IA en Canva a partir de la foto del tracto. 10 s, sin sonido, en bucle.
+// Generado con IA en Canva a partir de la foto del tracto. Una sola toma de 4 s, sin sonido y sin cortes:
+// se reproduce una vez y termina fundiéndose en la imagen fija (el tracto y Santa juntos), sin volver a empezar.
 // Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
 const NAVIDAD_VIDEO = {
   poster: 'assets/navidad/tracto-santa-poster.webp',
-  // Solo WebM: la entrega a Marketing no admite .mp4. Si el navegador no lo reproduce, se queda la imagen fija.
+  // Solo WebM por ahora: la entrega a Marketing no admite .mp4. Si el navegador no lo reproduce, se queda la imagen
+  // fija (el tracto y Santa juntos). Para el iPhone falta agregar la versión MP4 (ver el PR).
   grande: [{ src: 'assets/navidad/tracto-santa-960.webm', type: 'video/webm' }],
   chico: [{ src: 'assets/navidad/tracto-santa-640.webm', type: 'video/webm' }],
 };
@@ -238,11 +241,13 @@ function NavidadVideo({ on }) {
   const reducido = React.useMemo(() => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const chico = React.useMemo(() => window.matchMedia && window.matchMedia('(max-width: 820px)').matches, []);
   const [cargar, setCargar] = React.useState(false);
+  const [fin, setFin] = React.useState(false);
   React.useEffect(() => { if (on) setCargar(true); }, [on]);
   React.useEffect(() => {
     const v = ref.current;
     if (!v) return;
     if (on) {
+      setFin(false);
       v.muted = true;
       v.currentTime = 0;
       const intento = v.play();
@@ -253,9 +258,12 @@ function NavidadVideo({ on }) {
   }, [on, cargar]);
   if (reducido || !cargar) return <img className="navidad__video" src={NAVIDAD_VIDEO.poster} alt="" />;
   return (
-    <video ref={ref} className="navidad__video" poster={NAVIDAD_VIDEO.poster} muted loop playsInline preload="auto" aria-hidden="true">
-      {(chico ? NAVIDAD_VIDEO.chico : NAVIDAD_VIDEO.grande).map((s) => <source key={s.src} src={s.src} type={s.type} />)}
-    </video>
+    <>
+      <video ref={ref} className="navidad__video" poster={NAVIDAD_VIDEO.poster} muted playsInline preload="auto" aria-hidden="true" onEnded={() => setFin(true)}>
+        {(chico ? NAVIDAD_VIDEO.chico : NAVIDAD_VIDEO.grande).map((s) => <source key={s.src} src={s.src} type={s.type} />)}
+      </video>
+      <img className={`navidad__video navidad__fin ${fin ? 'is-on' : ''}`} src={NAVIDAD_VIDEO.poster} alt="" />
+    </>
   );
 }
 

@@ -1915,9 +1915,9 @@
   .promo-slide__pulse, .promo-lightbox { animation: none; }
   .promo-tab__bar span { animation: none; transform: scaleX(1); }
 }
-/* Deja libre la esquina del botón flotante de WhatsApp */
+/* Deja libre la esquina del botón flotante de WhatsApp: las pestañas terminan antes del botón */
 @media (min-width: 821px) and (max-width: 1600px) {
-  .promo-tab:last-child { padding-right: 96px; }
+  .promo-tabs { padding-right: 76px; }
 }
 /* Pantallas bajas (720 px): panel más compacto para que todo quepa */
 @media (min-width: 821px) and (max-height: 820px) {
@@ -2024,6 +2024,11 @@
 /* Video a la izquierda (como el arte de la promoción); textos en el panel de la derecha */
 .navidad__escena { position: relative; grid-column: 1; grid-row: 1; z-index: 1; overflow: hidden; background: #0b0b0b; }
 .navidad__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+/* La imagen fija se recorre a la izquierda para que en el recuadro salgan el tracto y Santa juntos */
+img.navidad__video { object-position: 15% 55%; }
+/* Al terminar el video se funde en la imagen fija (el tracto y Santa juntos) */
+.navidad__fin { opacity: 0; transition: opacity .9s ease; }
+.navidad__fin.is-on { opacity: 1; }
 .navidad__velo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,11,11,0) 80%, rgba(11,11,11,0.9) 100%), linear-gradient(0deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 28%); }
 
 /* Panel de textos */

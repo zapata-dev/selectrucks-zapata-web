@@ -3,7 +3,7 @@
    JavaScript sin dependencias. Arma el banner dentro de:
      <section class="stz-promo" id="promociones" aria-label="Promociones y eventos"></section>
 
-   Para cambiar textos, artes o la liga de Contacto, edita solo la sección CONFIGURACIÓN.
+   Para cambiar textos, artes o ligas, edita solo la sección CONFIGURACIÓN.
    ========================================================================== */
 (function () {
   'use strict';
@@ -15,49 +15,60 @@
   // en el sitio publicado, pongan la dirección de su página de Contacto.
   var CONTACTO_URL = '../Selectrucks%20Zapata%20-%20Contacto.html';
 
-  // Se antepone a la ruta de cada imagen. Vacío: las rutas son relativas a la página donde va el banner.
-  // Si suben las imágenes a otro lado, pongan aquí esa carpeta (por ejemplo '/static/banner/').
+  // Página de Inventario (botón «Ver unidades disponibles» del banner navideño). Igual que arriba: hoy apunta a
+  // la maqueta; en el sitio publicado, pongan la dirección de su Inventario.
+  var INVENTARIO_URL = '../Selectrucks%20Zapata%20-%20Inventario.html';
+
+  // Se antepone a la ruta de cada imagen y video. Vacío: las rutas son relativas a la página donde va el banner.
+  // Si suben los archivos a otro lado, pongan aquí esa carpeta (por ejemplo '/static/banner/').
   var IMAGENES = '';
 
   // Tiempos del carrusel (milisegundos)
   var TIEMPO_POR_ARTE = 2000;     // cada arte de Promoción especial
-  var TIEMPO_POR_ANUNCIO = 6000;  // anuncios de un solo arte (Eventos)
+  var TIEMPO_POR_ANUNCIO = 6000;  // anuncios de un solo arte, si no traen su propio «tiempo»
 
   // Promoción especial: un renglón por arte.
   // branch: la sucursal como la dice el arte · form: su nombre en el formulario de Contacto, solo si es distinto.
   // Las de Zapopan van a «Guadalajara Otero», su opción en el Contacto del sitio, para que el prospecto le llegue a
   // un vendedor de Zapopan («Guadalajara» es otra sucursal, la de R. Michel).
+  // Quedan 7 unidades: 6 de Zapopan (estos artes) y 1 de Querétaro. Las de Tlalnepantla ya no están en el remate.
+  // Querétaro: su arte traía la Cascadia azul, que ya se vendió; la que queda (…LT6524) es blanca. Cuando lleguen
+  // sus fotos, se agrega aquí su arte con branch: 'Querétaro'.
   var PROMO_ESPECIAL = [
     { name: 'Cascadia 2017',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/01-cascadia-2017-zapopan.webp' },
-    { name: 'Cascadia 2017',         branch: 'Tlalnepantla',                                   file: 'assets/promo-especial/02-cascadia-2017-tlalnepantla.webp' },
     { name: 'Cascadia 2012',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/03-cascadia-2012-zapopan.webp' },
     { name: 'Cascadia 2021',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/04-cascadia-2021-zapopan.webp' },
     { name: 'LT Hi Rise Euro 2022',  branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/05-lt-hi-rise-euro-2022-zapopan.webp' },
     { name: 'VNL64T 2019',           branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/06-vnl64t-2019-zapopan.webp' },
-    { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/07-cascadia-2018-zapopan.webp' },
-    { name: 'Cascadia 2020',         branch: 'Querétaro',                                      file: 'assets/promo-especial/08-cascadia-2020-queretaro.webp' },
-    { name: 'Cascadia 2016',         branch: 'Tlalnepantla',                                   file: 'assets/promo-especial/10-cascadia-2016-tlalnepantla.webp' }
+    { name: 'Cascadia 2018',         branch: 'Guadalajara Zapopan', form: 'Guadalajara Otero', file: 'assets/promo-especial/07-cascadia-2018-zapopan.webp' }
   ];
 
-  function sucursales(lista) {
-    var vistas = {};
-    lista.forEach(function (a) { vistas[a.branch] = true; });
-    return Object.keys(vistas).length;
-  }
+  // Video navideño: una sola toma de 4 s, sin sonido. Se reproduce una vez y termina en la imagen fija.
+  // Solo WebM por ahora; si el navegador no lo reproduce, se queda la imagen fija (el tracto y Santa juntos).
+  // Si se agrega una versión MP4, va primero en cada lista. «chico» es para pantallas de 820 px o menos.
+  var VIDEO_NAVIDAD = {
+    poster: 'assets/navidad/tracto-santa-poster.webp',
+    grande: ['assets/navidad/tracto-santa-960.webm'],
+    chico: ['assets/navidad/tracto-santa-640.webm']
+  };
 
-  // Pestañas del banner, en orden. type: 'promo' (panel rojo) · 'evento' (panel lima) · 'anuncio' (panel blanco)
+  // Pestañas del banner, en orden.
+  // type: 'promo' (panel rojo) · 'evento' (panel lima) · 'anuncio' (panel blanco) · 'navidad' (video y cuenta regresiva)
+  // tabShort: nombre de la pestaña en celular · tiempo: milisegundos en pantalla (anuncios de un solo arte)
+  // hasta: desde esa fecha (hora del navegador) la pestaña ya no aparece
   var PROMOS = [
     {
       type: 'promo',
       tab: 'Promoción especial',
+      tabShort: 'Promo',
       tabSub: 'Precio especial',
       label: 'Promoción especial',
       gallery: PROMO_ESPECIAL,
-      // Unidades disponibles: algunos modelos tienen más de una, así que no es el número de artes
-      count: 15,
+      // Unidades disponibles: no es el número de artes (falta el de Querétaro)
+      count: 7,
       countLabel: 'unidades en precio especial',
-      desc: PROMO_ESPECIAL.length + ' modelos de tractocamiones en ' + sucursales(PROMO_ESPECIAL) + ' sucursales.',
-      text: 'Hasta agotar existencias',
+      // Panel: titular «¡Últimas 7 unidades!», una línea y el listón de la esquina
+      remate: { texto: 'Precio especial · Hasta agotar existencias', liston: '¡Se agotan!' },
       cta: 'Me interesa esta unidad',
       // El botón lleva a Contacto con la sucursal, el motivo y un mensaje de la unidad que se está viendo
       hrefFor: function (a) {
@@ -67,10 +78,27 @@
           mensaje: 'Hola, quiero conocer más sobre la unidad ' + a.name + ' de Zapata ' + a.branch + ' que está en promoción especial.'
         });
       }
+    },
+    {
+      type: 'navidad',
+      tab: 'Navidad',
+      tabSub: function () {
+        var c = cuentaNavidad(new Date());
+        return c.hoy ? '¡Hoy es Navidad!' : 'Faltan ' + c.d + (c.d === 1 ? ' día' : ' días');
+      },
+      label: 'Felices fiestas',
+      // Título fijo: «SelecTrucks Zapata te desea una feliz Navidad»
+      text: 'Gracias por recorrer el camino con nosotros este año. Te deseamos unas fiestas llenas de paz y buenos caminos.',
+      cta: 'Ver unidades disponibles',
+      href: function () { return INVENTARIO_URL; },
+      tiempo: 10000,
+      hasta: new Date(2026, 11, 26) // 26 de diciembre de 2026, 0:00
     }
   ];
 
   /* ─────────────────────────── FIN DE LA CONFIGURACIÓN ─────────────────────────── */
+
+  PROMOS = PROMOS.filter(function (p) { return !p.hasta || new Date() < p.hasta; });
 
   function contacto(params) {
     var q = Object.keys(params).map(function (k) {
@@ -79,11 +107,24 @@
     return CONTACTO_URL + (CONTACTO_URL.indexOf('?') >= 0 ? '&' : '?') + q + '#formulario';
   }
 
+  // Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
+  function cuentaNavidad(now) {
+    if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, d: 0, h: 0, m: 0, s: 0 };
+    var meta = new Date(now.getFullYear(), 11, 25);
+    if (now >= meta) meta = new Date(now.getFullYear() + 1, 11, 25);
+    var t = Math.max(0, Math.floor((meta - now) / 1000));
+    var d = Math.floor(t / 86400); t -= d * 86400;
+    var h = Math.floor(t / 3600); t -= h * 3600;
+    var m = Math.floor(t / 60);
+    return { hoy: false, d: d, h: h, m: m, s: t - m * 60 };
+  }
+
   var ICON = {
     arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
     pin: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'
+    search: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    copo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.5 2.5M12 2l2.5 2.5M12 22l-2.5-2.5M12 22l2.5-2.5"/></svg>'
   };
 
   function esc(s) {
@@ -96,10 +137,13 @@
   function altOf(a) { return a.alt || (a.name + ', Zapata ' + a.branch + '. Precio especial.'); }
   function countOf(p) { return p.count || p.gallery.length; }
   function linkOf(p, a) { return p.hrefFor ? p.hrefFor(a) : p.href(); }
+  function subOf(p) { return typeof p.tabSub === 'function' ? p.tabSub() : p.tabSub; }
+  function tiempoOf(p) { return p.gallery && p.gallery.length > 1 ? TIEMPO_POR_ARTE : (p.tiempo || TIEMPO_POR_ANUNCIO); }
 
   /* ───────────────────────────── Marcado ───────────────────────────── */
 
   function slideHTML(p, i) {
+    if (p.type === 'navidad') return navidadHTML(p, i);
     var g = p.gallery;
     var gallery =
       '<div class="promo-gallery' + (g.length === 1 ? ' promo-gallery--single' : '') + '">' +
@@ -118,28 +162,37 @@
           : '') +
       '</div>';
 
-    var body = p.countLabel
-      ? '<h3 class="promo-slide__headline"><strong>' + countOf(p) + '</strong> ' + esc(p.countLabel) + '</h3>' +
-        '<p class="promo-slide__desc">' + esc(p.desc) + '</p>' +
-        '<p class="promo-slide__stock"><span class="promo-slide__pulse" aria-hidden="true"></span>' + esc(p.text) + '</p>'
-      : '<h3 class="promo-slide__headline">' + esc(p.title) + '</h3>' +
-        '<p class="promo-slide__desc">' + esc(p.text) + '</p>' +
-        (p.perks ? '<ul class="promo-slide__perks">' + p.perks.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>' : '') +
-        (p.legal ? '<p class="promo-slide__legal">' + esc(p.legal) + '</p>' : '');
+    var body;
+    if (p.countLabel && p.remate) {
+      body = '<div class="remate">' +
+               '<h3 class="remate__titulo"><span>¡Últimas</span><span class="remate__l2"><b>' + countOf(p) + '</b> unidades!</span></h3>' +
+               '<p class="remate__sub">' + esc(p.remate.texto) + '</p>' +
+             '</div>';
+    } else if (p.countLabel) {
+      body = '<h3 class="promo-slide__headline"><strong>' + countOf(p) + '</strong> ' + esc(p.countLabel) + '</h3>' +
+             (p.desc ? '<p class="promo-slide__desc">' + esc(p.desc) + '</p>' : '') +
+             (p.text ? '<p class="promo-slide__stock"><span class="promo-slide__pulse" aria-hidden="true"></span>' + esc(p.text) + '</p>' : '');
+    } else {
+      body = '<h3 class="promo-slide__headline">' + esc(p.title) + '</h3>' +
+             '<p class="promo-slide__desc">' + esc(p.text) + '</p>' +
+             (p.perks ? '<ul class="promo-slide__perks">' + p.perks.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul>' : '') +
+             (p.legal ? '<p class="promo-slide__legal">' + esc(p.legal) + '</p>' : '');
+    }
 
     var foot = p.countLabel
       ? '<div class="promo-slide__unit">' +
-          '<span class="promo-slide__unit-label"></span>' +
+          (p.remate ? '' : '<span class="promo-slide__unit-label"></span>') +
           '<strong class="promo-slide__unit-name"></strong>' +
           '<span class="promo-slide__unit-branch">' + ICON.pin + ' <span class="promo-slide__unit-where"></span></span>' +
         '</div>'
       : '<span class="promo-slide__place">' + ICON.pin + ' ' + esc(p.meta) + '</span>';
 
     return '<article id="promo-slide-' + i + '" role="tabpanel" aria-labelledby="promo-tab-' + i + '" ' +
-             'class="promo-slide promo-slide--' + p.type + ' promo-slide--gallery">' +
+             'class="promo-slide promo-slide--' + p.type + ' promo-slide--gallery' + (p.remate ? ' promo-slide--remate' : '') + '">' +
              '<div class="promo-slide__media">' + gallery + '</div>' +
              '<div class="promo-slide__panel">' +
-               '<div class="promo-slide__body"><span class="promo-slide__tag">' + esc(p.label) + '</span>' + body + '</div>' +
+               (p.remate ? '<span class="promo-slide__liston" aria-hidden="true">' + esc(p.remate.liston) + '</span>' : '') +
+               '<div class="promo-slide__body"><span class="promo-slide__tag' + (p.remate ? ' promo-slide__tag--remate' : '') + '">' + esc(p.label) + '</span>' + body + '</div>' +
                '<div class="promo-slide__foot">' + foot +
                  '<a class="stz-btn promo-slide__cta" href="#">' + esc(p.cta) + ' ' + ICON.arrow + '</a>' +
                '</div>' +
@@ -147,14 +200,51 @@
            '</article>';
   }
 
+  function cuentaHTML() {
+    var c = cuentaNavidad(new Date());
+    if (c.hoy) return '<p class="navidad__hoy">¡Feliz Navidad!</p>';
+    var cajas = [['d', c.d, c.d === 1 ? 'día' : 'días'], ['h', c.h, 'horas'], ['m', c.m, 'min'], ['s', c.s, 'seg']];
+    return '<div class="navidad__cuenta" role="timer" aria-label="Faltan ' + c.d + ' días para Navidad">' +
+             '<p class="navidad__cuenta-title">Faltan para Navidad</p>' +
+             '<div class="navidad__regalos" aria-hidden="true">' +
+               cajas.map(function (x, k) {
+                 return '<div class="navidad__regalo navidad__regalo--' + k + '"><strong data-c="' + x[0] + '">' + pad2(x[1]) + '</strong><span' + (k === 0 ? ' data-l="d"' : '') + '>' + x[2] + '</span></div>';
+               }).join('') +
+             '</div>' +
+           '</div>';
+  }
+
+  function navidadHTML(p, i) {
+    return '<article id="promo-slide-' + i + '" role="tabpanel" aria-labelledby="promo-tab-' + i + '" class="promo-slide promo-slide--navidad">' +
+             '<div class="navidad"><div class="navidad__marco">' +
+               '<div class="navidad__escena" aria-hidden="true">' +
+                 '<img class="navidad__video" src="' + esc(IMAGENES + VIDEO_NAVIDAD.poster) + '" alt="">' +
+                 '<div class="navidad__velo"></div>' +
+               '</div>' +
+               '<div class="navidad__contenido">' +
+                 '<div class="navidad__texto">' +
+                   '<span class="navidad__tag">' + ICON.copo + ' ' + esc(p.label) + '</span>' +
+                   '<h3 class="navidad__titulo"><span class="navidad__marca">Selec<span>Trucks</span> Zapata</span> te desea una <em>feliz Navidad</em></h3>' +
+                   '<p class="navidad__sub">' + esc(p.text) + '</p>' +
+                   '<a class="stz-btn stz-btn--red navidad__cta" href="' + esc(p.href()) + '">' + esc(p.cta) + ' ' + ICON.arrow + '</a>' +
+                 '</div>' +
+                 cuentaHTML() +
+               '</div>' +
+             '</div></div>' +
+           '</article>';
+  }
+
   function tabHTML(p, i) {
+    var label = p.tabShort
+      ? '<span class="promo-tab__largo">' + esc(p.tab) + '</span><span class="promo-tab__corto">' + esc(p.tabShort) + '</span>'
+      : esc(p.tab);
     return '<button type="button" role="tab" id="promo-tab-' + i + '" aria-controls="promo-slide-' + i + '" ' +
              'class="promo-tab promo-tab--' + p.type + '" data-tab="' + i + '">' +
              '<span class="promo-tab__mark" aria-hidden="true"></span>' +
-             '<span class="promo-tab__text"><span class="promo-tab__label">' + esc(p.tab) + '</span>' +
-             '<span class="promo-tab__sub">' + esc(p.tabSub) + '</span></span>' +
+             '<span class="promo-tab__text"><span class="promo-tab__label">' + label + '</span>' +
+             '<span class="promo-tab__sub">' + esc(subOf(p)) + '</span></span>' +
              (p.countLabel ? '<span class="promo-tab__badge" aria-label="' + countOf(p) + ' unidades">' + countOf(p) + '</span>' : '') +
-             '<span class="promo-tab__go" aria-hidden="true">' + ICON.arrow + '</span>' +
+             '<span class="promo-tab__go" aria-hidden="true">' + (p.type === 'navidad' ? ICON.copo : ICON.arrow) + '</span>' +
              '<span class="promo-tab__bar" aria-hidden="true"></span>' +
            '</button>';
   }
@@ -162,6 +252,7 @@
   /* ───────────────────────────── Comportamiento ───────────────────────────── */
 
   function init(root) {
+    if (!PROMOS.length) { root.hidden = true; return; }
     root.classList.add('stz-promo');
     if (!root.hasAttribute('aria-label')) root.setAttribute('aria-label', 'Promociones y eventos');
     root.innerHTML =
@@ -192,12 +283,13 @@
     var touchX = null;
     var total = PROMOS.length;
 
-    function arts() { return PROMOS[state.index].gallery.length; }
+    function arts() { var g = PROMOS[state.index].gallery; return g ? g.length : 0; }
 
     function goSlide(i, fromEnd) {
       var n = (i + total) % total;
+      var g = PROMOS[n].gallery;
       state.index = n;
-      state.art = fromEnd ? PROMOS[n].gallery.length - 1 : 0;
+      state.art = fromEnd && g ? g.length - 1 : 0;
       update();
     }
     function pickArt(i) { state.art = i; update(); }
@@ -211,7 +303,47 @@
     function schedule() {
       clearTimeout(timer);
       if (state.paused || reduced || state.zoom) return;
-      timer = setTimeout(function () { step(1); }, arts() > 1 ? TIEMPO_POR_ARTE : TIEMPO_POR_ANUNCIO);
+      timer = setTimeout(function () { step(1); }, tiempoOf(PROMOS[state.index]));
+    }
+
+    /* Video navideño: se descarga la primera vez que se abre su pestaña. Con «menos movimiento» se queda la imagen fija. */
+    function videoNavidad(s, on) {
+      var escena = s.querySelector('.navidad__escena');
+      var v = escena.querySelector('video');
+      if (!v) {
+        if (!on || reduced) return;
+        var chico = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
+        v = document.createElement('video');
+        v.className = 'navidad__video';
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        v.setAttribute('muted', '');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('aria-hidden', 'true');
+        v.preload = 'auto';
+        v.poster = IMAGENES + VIDEO_NAVIDAD.poster;
+        (chico ? VIDEO_NAVIDAD.chico : VIDEO_NAVIDAD.grande).forEach(function (f) {
+          var so = document.createElement('source');
+          so.src = IMAGENES + f;
+          so.type = /\.webm$/.test(f) ? 'video/webm' : 'video/mp4';
+          v.appendChild(so);
+        });
+        // Al terminar se funde en la imagen fija (el tracto y Santa juntos); no vuelve a empezar
+        var fin = escena.querySelector('img.navidad__video');
+        fin.classList.add('navidad__fin');
+        v.addEventListener('ended', function () { fin.classList.add('is-on'); });
+        escena.insertBefore(v, fin);
+      }
+      var finImg = escena.querySelector('.navidad__fin');
+      if (on) {
+        if (finImg) finImg.classList.remove('is-on');
+        try { v.currentTime = 0; } catch (e) { /* aún sin datos */ }
+        var intento = v.play();
+        if (intento && intento.catch) intento.catch(function () { if (finImg) finImg.classList.add('is-on'); });
+      } else {
+        v.pause();
+      }
     }
 
     function update() {
@@ -221,12 +353,19 @@
 
       PROMOS.forEach(function (p, i) {
         var on = i === state.index;
-        var pos = on ? state.art : 0;
-        var a = p.gallery[pos];
         var s = slides[i];
+        var wasOn = s.classList.contains('is-active');
         s.classList.toggle('is-active', on);
         s.setAttribute('aria-hidden', on ? 'false' : 'true');
 
+        if (!p.gallery) {
+          s.querySelectorAll('a').forEach(function (a) { a.tabIndex = on ? 0 : -1; });
+          if (p.type === 'navidad' && on !== wasOn) videoNavidad(s, on);
+          return;
+        }
+
+        var pos = on ? state.art : 0;
+        var a = p.gallery[pos];
         s.querySelector('.promo-gallery__bg').src = src(a);
         s.querySelector('.promo-gallery__track').style.setProperty('--i', pos);
         s.querySelectorAll('.promo-gallery__item').forEach(function (img, k) {
@@ -253,7 +392,8 @@
         if (p.countLabel) {
           var unit = s.querySelector('.promo-slide__unit');
           unit.setAttribute('aria-live', on ? 'polite' : 'off');
-          s.querySelector('.promo-slide__unit-label').textContent = 'Modelo ' + pad2(pos + 1) + ' de ' + pad2(p.gallery.length);
+          var label = s.querySelector('.promo-slide__unit-label');
+          if (label) label.textContent = 'Modelo ' + pad2(pos + 1) + ' de ' + pad2(p.gallery.length);
           s.querySelector('.promo-slide__unit-name').textContent = a.name;
           s.querySelector('.promo-slide__unit-where').textContent = 'Zapata ' + a.branch;
         }
@@ -271,11 +411,12 @@
         bar.innerHTML = '';
         if (on) {
           // Barra de avance: se vuelve a crear para reiniciar la animación
-          var n = PROMOS[i].gallery.length;
+          var g = PROMOS[i].gallery;
+          var n = g ? g.length : 1;
           var span = document.createElement('span');
           span.style.setProperty('--from', state.art / n);
           span.style.setProperty('--to', (state.art + 1) / n);
-          span.style.animationDuration = (n > 1 ? TIEMPO_POR_ARTE : TIEMPO_POR_ANUNCIO) + 'ms';
+          span.style.animationDuration = tiempoOf(PROMOS[i]) + 'ms';
           bar.appendChild(span);
         }
       });
@@ -283,6 +424,22 @@
       if (lightbox) renderLightbox();
       schedule();
     }
+
+    /* Cuenta regresiva: se actualiza cada segundo (recuadros y texto de la pestaña) */
+    function tick() {
+      PROMOS.forEach(function (p, i) {
+        if (p.type !== 'navidad') return;
+        tabs[i].querySelector('.promo-tab__sub').textContent = subOf(p);
+        var cuenta = slides[i].querySelector('.navidad__cuenta');
+        if (!cuenta) return;
+        var c = cuentaNavidad(new Date());
+        if (c.hoy) { cuenta.outerHTML = cuentaHTML(); return; }
+        cuenta.setAttribute('aria-label', 'Faltan ' + c.d + ' días para Navidad');
+        ['d', 'h', 'm', 's'].forEach(function (k) { cuenta.querySelector('[data-c="' + k + '"]').textContent = pad2(c[k]); });
+        cuenta.querySelector('[data-l="d"]').textContent = c.d === 1 ? 'día' : 'días';
+      });
+    }
+    if (PROMOS.some(function (p) { return p.type === 'navidad'; })) setInterval(tick, 1000);
 
     /* Vista en grande */
     function openZoom() {

@@ -4,9 +4,14 @@ Es el banner que va hasta arriba del Home, justo debajo del menú. Es el mismo q
 maqueta, pero hecho en HTML, CSS y JavaScript sin dependencias: no usa React, Babel, jQuery ni ninguna otra
 librería.
 
-- **Promoción especial:** 15 unidades en 9 modelos de tractocamiones. Los artes pasan solos cada 2 segundos, con flechas,
-  miniaturas y vista en grande.
+- **Promoción especial:** titular «¡Últimas 7 unidades!», la línea «Precio especial · Hasta agotar existencias» y un
+  listón «¡Se agotan!» en la esquina. Quedan 7 unidades: 6 de Zapopan, con sus 6 artes, y 1 de Querétaro, cuyo arte
+  todavía no está (ver **Pendiente**). Los artes pasan solos cada 2 segundos, con flechas, miniaturas y vista en grande.
 - **Botón «Me interesa esta unidad»:** abre Contacto con la sucursal, el motivo y el mensaje de la unidad ya escritos.
+- **Navidad:** «SelecTrucks Zapata te desea una feliz Navidad», un texto corto, cuenta regresiva y el botón «Ver unidades
+  disponibles» (lleva al Inventario). Trae un video de 4 segundos sin sonido: el tracto jala el trineo de Santa en una
+  carretera nevada. Se reproduce una vez y termina en una imagen fija con el tracto y Santa juntos. El video solo se
+  descarga cuando alguien abre la pestaña. **La pestaña se quita sola el 26 de diciembre de 2026.**
 
 Funciona en computadora y en celular, y cabe en una pantalla.
 
@@ -16,8 +21,18 @@ Funciona en computadora y en celular, y cabe en una pantalla.
 |---|---|
 | `index.html` | Página de muestra con el banner. |
 | `banner-promociones.css` | Estilos. Todos están bajo la clase `.stz-promo`, así que no afectan al resto del sitio y el sitio no los afecta. |
-| `banner-promociones.js` | Arma el banner y lo mueve. Textos, artes y la liga de Contacto están en la sección **CONFIGURACIÓN**, al inicio. |
-| `assets/` | Los 9 artes de Promoción especial, en WebP. |
+| `banner-promociones.js` | Arma el banner y lo mueve. Textos, artes y las ligas de Contacto e Inventario están en la sección **CONFIGURACIÓN**, al inicio. |
+| `assets/promo-especial/` | Los 6 artes de Promoción especial, en WebP. |
+| `assets/navidad/` | El video navideño en WebM (960 px para computadora, 640 px para celular) y su imagen fija. |
+
+### Peso
+
+| Qué | Peso | Cuándo se descarga |
+|---|---|---|
+| `banner-promociones.css` y `.js` | ~64 KB | Al abrir la página |
+| Artes de la promoción (6) | ~530 KB | Al abrir la página (primero el que se ve y el siguiente) |
+| Imagen fija de Navidad | 24 KB | Al abrir la página |
+| Video navideño | 294 KB en computadora, 168 KB en celular | Solo si se abre la pestaña Navidad |
 
 ## Cómo verlo
 
@@ -56,9 +71,13 @@ campos ya llenos.
 ## Ajustes en `banner-promociones.js` (sección CONFIGURACIÓN)
 
 - **`CONTACTO_URL`**: hoy apunta al Contacto de esta maqueta. Pongan la dirección de su página de Contacto.
-- **`IMAGENES`**: se antepone a la ruta de cada arte. Déjenlo vacío si `assets/` va junto a la página. Si las
-  imágenes van en otra carpeta, pongan esa carpeta.
-- **`PROMO_ESPECIAL`, `EVENTOS` y `PROMOS`**: los textos, los artes y el número de unidades (`count: 16`).
+- **`INVENTARIO_URL`**: igual, para el botón del banner navideño. Pongan la dirección de su Inventario.
+- **`IMAGENES`**: se antepone a la ruta de cada arte y del video. Déjenlo vacío si `assets/` va junto a la página. Si
+  los archivos van en otra carpeta, pongan esa carpeta.
+- **`PROMO_ESPECIAL` y `PROMOS`**: los textos, los artes y el número de unidades (`count: 7`). El titular
+  «¡Últimas 7 unidades!» toma ese número.
+- **`hasta`**: desde esa fecha la pestaña ya no aparece. La de Navidad tiene `new Date(2026, 11, 26)`, o sea el 26 de
+  diciembre de 2026 (en JavaScript, enero es 0 y diciembre es 11).
 
 ## Botones y formulario de Contacto
 
@@ -94,7 +113,12 @@ Zapata Guadalajara.
 
 ## Importante
 
+- **Pendiente: arte de Querétaro.** La unidad de Querétaro que queda (…LT6524) es una Cascadia blanca. El arte
+  anterior era de la azul, que ya se vendió, y se quitó. Cuando llegue el arte nuevo, se agrega a `PROMO_ESPECIAL` con
+  `branch: 'Querétaro'` y su archivo en `assets/promo-especial/`.
+
 - **WhatsApp:** el botón de WhatsApp del sitio se queda como está hoy. Este banner no trae ni cambia ningún
-  WhatsApp, y deja libre la esquina inferior derecha para el botón flotante.
+  WhatsApp, y deja libre la esquina inferior derecha para el botón flotante: en computadora y en celular, las pestañas
+  terminan 76 px antes de la orilla derecha.
 - **Cambios en el banner:** esta versión es una copia del componente `PromoBanner`
   (`components-top.jsx` y `sections.css`). Si el banner de la maqueta cambia, hay que cambiar también esta.
