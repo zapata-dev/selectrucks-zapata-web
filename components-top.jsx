@@ -170,26 +170,46 @@ const PROMO_DELAY = 6000;
 const PROMO_ART_DELAY = 2000;
 const pad2 = (n) => String(n).padStart(2, '0');
 
-// ─── Cartel del remate: «¡Solo quedan 7 unidades!» con barra de existencias ───
-// Pensado para el cliente: el número de las que quedan resalta y la barra muestra cuántas ya se vendieron.
-// La barra se llena y el número late al aparecer la pestaña (CSS, con .promo-slide.is-active).
+// ─── Cartel del remate: etiqueta colgante «¡Solo quedan 7!» y el lote de tractos ───
+// La etiqueta se balancea; de los 16 tractos del lote, los vendidos «se van» uno por uno al aparecer
+// la pestaña y quedan encendidos los disponibles. Las animaciones son CSS (.promo-slide.is-active).
+const IconoTracto = () => (
+  <svg viewBox="0 0 40 24" aria-hidden="true">
+    <path d="M3 18 V7 Q3 3 7 3 H21 V18 Z" />
+    <path d="M21 18 V6 H29 L36 12.5 V18 Z" />
+    <path d="M24 8.2 H28.4 L32.6 12 H24 Z" className="remate__vidrio" />
+    <circle cx="9.5" cy="19.5" r="3.2" /><circle cx="16.5" cy="19.5" r="3.2" /><circle cx="31" cy="19.5" r="3.2" />
+  </svg>
+);
+
 function RemateCartel({ r }) {
   const vendidas = r.from - r.to;
   return (
     <div className="remate">
-      <h3 className="remate__titulo">
-        <span className="remate__linea">¡Solo quedan</span>
-        <span className="remate__num"><b>{r.to}</b><span>unidades!</span></span>
-      </h3>
-      <div className="remate__stock">
-        <p className="remate__stock-txt">
-          <span>Ya se vendieron <strong>{vendidas} de {r.from}</strong></span>
-          <span className="remate__agotan">¡Se agotan!</span>
-        </p>
-        <div className="remate__barra" role="img" aria-label={`Vendidas ${vendidas} de ${r.from}`}>
-          <i style={{ '--p': vendidas / r.from }} />
+      <div className="remate__fila">
+        <div className="remate__colgante">
+          <div className="remate__etiqueta">
+            <span className="remate__quedan">¡Solo quedan!</span>
+            <b className="remate__num">{r.to}</b>
+            <span className="remate__unidades">unidades</span>
+          </div>
+          <span className="remate__sello">¡Se agotan!</span>
+        </div>
+        <div className="remate__lote" role="img" aria-label={`Lote de ${r.from} tractos: ${vendidas} vendidos y ${r.to} disponibles`}>
+          {Array.from({ length: r.from }, (_, i) => {
+            const vendido = i >= r.to;
+            return (
+              <span key={i} className={`remate__tracto ${vendido ? 'is-vendido' : ''}`} style={vendido ? { '--i': i - r.to } : undefined}>
+                <IconoTracto />
+              </span>
+            );
+          })}
         </div>
       </div>
+      <p className="remate__leyenda">
+        <span className="is-disp">{r.to} disponibles</span>
+        <span className="is-vend">{vendidas} vendidas</span>
+      </p>
       <p className="remate__caption">{r.texto}</p>
     </div>
   );
