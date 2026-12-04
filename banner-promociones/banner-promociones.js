@@ -85,7 +85,7 @@
       tab: 'Navidad',
       tabSub: function () {
         var c = cuentaNavidad(new Date());
-        return c.hoy ? '¡Hoy es Navidad!' : 'Faltan ' + c.dias + (c.dias === 1 ? ' día' : ' días');
+        return c.hoy ? '¡Hoy es Navidad!' : (c.dias === 1 ? 'Falta 1 día' : 'Faltan ' + c.dias + ' días');
       },
       label: 'Felices fiestas',
       // Título fijo: «SelecTrucks Zapata te desea una feliz Navidad»
@@ -109,7 +109,7 @@
   }
 
   // Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
-  // dias: días de calendario que faltan, para los textos («Faltan 1 día» todo el 24).
+  // dias: días de calendario que faltan, para los textos («Falta 1 día» todo el 24).
   // d, h, m, s: el reloj exacto de los recuadros (el 24 a las 10:00 marca 00 días 14 horas).
   function cuentaNavidad(now) {
     if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, dias: 0, d: 0, h: 0, m: 0, s: 0 };
@@ -204,7 +204,7 @@
            '</article>';
   }
 
-  function textoCuenta(c) { return 'Faltan ' + c.dias + (c.dias === 1 ? ' día' : ' días') + ' para Navidad'; }
+  function textoCuenta(c) { return (c.dias === 1 ? 'Falta 1 día' : 'Faltan ' + c.dias + ' días') + ' para Navidad'; }
 
   function cuentaHTML() {
     var c = cuentaNavidad(new Date());

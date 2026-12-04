@@ -38,6 +38,8 @@
 /* ─── Banner ───────────────────────────────────────────────── */
 /* Toda la sección cabe en una pantalla: las alturas salen de estas medidas */
 .stz-promo { --gap-top: 28px; --head-h: 0px; --gap-head: 0px; --gap-bottom: 18px; --tabs-h: 80px; height: calc(100svh - var(--nav-h)); min-height: 560px; padding: var(--gap-top) 0 var(--gap-bottom); background: var(--black); }
+/* Si ya no queda ningún anuncio (todos pasaron su fecha «hasta»), el banner se oculta completo */
+.stz-promo[hidden] { display: none; }
 .stz-promo .promo__box { height: 100%; display: flex; flex-direction: column; gap: var(--gap-head); }
 
 /* Marco: carrusel + pestañas en una sola pieza */

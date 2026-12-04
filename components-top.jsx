@@ -152,7 +152,7 @@ const PROMOS = [
     tab: 'Navidad',
     tabSub: () => {
       const c = cuentaNavidad(new Date());
-      return c.hoy ? '¡Hoy es Navidad!' : `Faltan ${c.dias} ${c.dias === 1 ? 'día' : 'días'}`;
+      return c.hoy ? '¡Hoy es Navidad!' : (c.dias === 1 ? 'Falta 1 día' : `Faltan ${c.dias} días`);
     },
     label: 'Felices fiestas',
     // Título: «SelecTrucks Zapata te desea una feliz Navidad» (la marca y «feliz Navidad» van resaltadas)
@@ -183,7 +183,7 @@ function RemateCartel({ r }) {
 
 // ─── Navidad: cuenta regresiva, tracto con el trineo de Santa y escena ──────
 // Cuenta hasta el 25 de diciembre a las 0:00 (hora del navegador). El 25 dice «¡Feliz Navidad!».
-// dias: días de calendario que faltan, para los textos («Faltan 1 día» todo el 24).
+// dias: días de calendario que faltan, para los textos («Falta 1 día» todo el 24).
 // d, h, m, s: el reloj exacto de los recuadros (el 24 a las 10:00 marca 00 días 14 horas).
 function cuentaNavidad(now) {
   if (now.getMonth() === 11 && now.getDate() === 25) return { hoy: true, dias: 0, d: 0, h: 0, m: 0, s: 0 };
@@ -212,7 +212,7 @@ function CuentaRegresiva() {
   if (c.hoy) return <p className="navidad__hoy">¡Feliz Navidad!</p>;
   const cajas = [[c.d, c.d === 1 ? 'día' : 'días'], [c.h, 'horas'], [c.m, 'min'], [c.s, 'seg']];
   return (
-    <div className="navidad__cuenta" role="timer" aria-label={`Faltan ${c.dias} ${c.dias === 1 ? 'día' : 'días'} para Navidad`}>
+    <div className="navidad__cuenta" role="timer" aria-label={`${c.dias === 1 ? 'Falta 1 día' : `Faltan ${c.dias} días`} para Navidad`}>
       <p className="navidad__cuenta-title">Faltan para Navidad</p>
       <div className="navidad__regalos" aria-hidden="true">
         {cajas.map(([v, l], i) => (

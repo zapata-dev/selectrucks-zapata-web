@@ -11,7 +11,7 @@ librería.
 - **Navidad:** «SelecTrucks Zapata te desea una feliz Navidad», un texto corto, cuenta regresiva y el botón «Ver unidades
   disponibles» (lleva al Inventario). Trae un video de 7 segundos sin sonido: el tracto llega de frente y luego jala el trineo
   de Santa en una carretera nevada. Se ve completo, sin recortar. Se reproduce una vez y termina en una imagen fija con el tracto y Santa juntos. El video solo se
-  descarga cuando alguien abre la pestaña. «Faltan N días» cuenta días de calendario (todo el 24 dice «Faltan 1 día»).
+  descarga cuando alguien abre la pestaña. «Faltan N días» cuenta días de calendario (todo el 24 dice «Falta 1 día»).
   **La pestaña se quita sola el 26 de diciembre de 2026**, aunque la página se haya quedado abierta desde antes.
 
 Funciona en computadora y en celular, y cabe en una pantalla.
@@ -51,7 +51,7 @@ campos ya llenos.
 
    ```html
    <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@400;600;700;800;900&family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-   <link rel="stylesheet" href="banner-promociones.css?v=20261204">
+   <link rel="stylesheet" href="banner-promociones.css?v=20261204c">
    ```
 
 3. Donde va el banner, justo debajo del menú:
@@ -63,7 +63,7 @@ campos ya llenos.
 4. Al final del `<body>`:
 
    ```html
-   <script src="banner-promociones.js?v=20261204"></script>
+   <script src="banner-promociones.js?v=20261204c"></script>
    ```
 
    **Importante, por la caché:** cada vez que reemplacen `banner-promociones.js` o `banner-promociones.css`, cambien
