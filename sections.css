@@ -1982,49 +1982,24 @@
   .promo-slide__legal { max-width: none; font-size: 10.5px; line-height: 1.35; }
 }
 
-/* ─── Cartel del remate: etiqueta colgante «¡Solo quedan 7!» y el lote de tractos ─── */
-.remate { --tag: clamp(140px, min(10.6vw, 19vh), 172px); width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: clamp(10px, 1.8vh, 16px); }
-.remate__fila { display: flex; align-items: center; gap: clamp(16px, 1.8vw, 26px); padding: 18px 0 16px; }
+/* ─── Panel de la promoción: titular grande, una línea y listón en la esquina ─── */
+.remate { display: flex; flex-direction: column; gap: clamp(12px, 2vh, 18px); }
+.remate__titulo { display: flex; flex-direction: column; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: clamp(36px, min(3.7vw, 7.2vh), 60px); line-height: 0.92; letter-spacing: -0.02em; text-transform: uppercase; text-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+.remate__l2 { display: flex; align-items: baseline; gap: 0.18em; white-space: nowrap; }
+.remate__l2 b { font-size: 1.6em; line-height: 0.8; color: #ffd400; text-shadow: 0.04em 0.05em 0 rgba(0,0,0,0.3); display: inline-block; transform-origin: 50% 80%; }
+.promo-slide.is-active .remate__titulo { animation: remate-sube .6s cubic-bezier(.2,.9,.3,1) both; }
+.promo-slide.is-active .remate__l2 b { animation: remate-late 2.4s 1s ease-in-out infinite; }
+@keyframes remate-sube { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes remate-late { 0%, 100% { transform: scale(1); } 10% { transform: scale(1.12); } 20% { transform: scale(1); } 30% { transform: scale(1.06); } 40% { transform: scale(1); } }
+.remate__sub { font-family: 'League Spartan', sans-serif; font-weight: 700; font-size: clamp(14px, min(1.15vw, 2.2vh), 17px); letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.88); }
 
-/* Etiqueta de precio colgante: se balancea desde el hilo */
-.remate__colgante { position: relative; flex: 0 0 auto; width: var(--tag); transform-origin: 50% -16px; }
-.promo-slide.is-active .remate__colgante { animation: remate-entra .7s cubic-bezier(.2,1.5,.4,1) both, remate-balanceo 3.2s .7s ease-in-out infinite; }
-.remate__colgante::before { content: ''; position: absolute; left: 50%; top: -20px; width: 2px; height: 30px; margin-left: -1px; background: rgba(0,0,0,0.75); border-radius: 1px; }
-.remate__etiqueta { position: relative; display: flex; flex-direction: column; align-items: center; padding: calc(var(--tag) * 0.16) 10px calc(var(--tag) * 0.09); background: var(--white); color: var(--black); text-align: center;
-  clip-path: polygon(22% 0, 78% 0, 100% 15%, 100% 100%, 0 100%, 0 15%); filter: drop-shadow(0 10px 18px rgba(0,0,0,0.3)); }
-/* Ojillo del hilo */
-.remate__etiqueta::before { content: ''; position: absolute; top: calc(var(--tag) * 0.055); left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--red); box-shadow: inset 0 0 0 2px rgba(0,0,0,0.25); }
-.remate__quedan, .remate__unidades { font-family: 'League Spartan', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: calc(var(--tag) * 0.085); line-height: 1; }
-.remate__quedan { padding-bottom: 6px; border-bottom: 2px dashed rgba(0,0,0,0.25); }
-.remate__num { font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: calc(var(--tag) * 0.62); line-height: 0.9; letter-spacing: -0.04em; color: var(--red); margin: 4px 0 0; }
-.remate__unidades { padding-top: 6px; border-top: 2px dashed rgba(0,0,0,0.25); }
-/* Sello «¡Se agotan!» encima de la etiqueta */
-.remate__sello { position: absolute; right: -18px; bottom: -12px; padding: 6px 9px 5px; background: #ffd400; color: var(--black); font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: calc(var(--tag) * 0.075); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; transform: rotate(-12deg); box-shadow: 3px 3px 0 var(--black); }
-.promo-slide.is-active .remate__sello { animation: remate-sello .5s .9s cubic-bezier(.2,1.8,.4,1) both, remate-sello-late 1.4s 1.6s ease-in-out infinite; }
-@keyframes remate-entra { from { transform: translateY(-40px) rotate(-14deg); opacity: 0; } to { transform: rotate(0); opacity: 1; } }
-@keyframes remate-balanceo { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-@keyframes remate-sello { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
-@keyframes remate-sello-late { 0%, 100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(-12deg) scale(1.08); } }
-
-/* Lote de 16 tractos: los vendidos se van y quedan encendidos los disponibles */
-.remate__lote { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 0.7vw, 10px) clamp(6px, 0.6vw, 9px); max-width: 220px; }
-.remate__tracto { display: block; color: var(--white); filter: drop-shadow(0 0 6px rgba(255,255,255,0.35)); }
-.remate__tracto svg { display: block; width: 100%; height: auto; fill: currentColor; }
-.remate__tracto .remate__vidrio { fill: var(--red); opacity: 0.85; }
-.remate__tracto.is-vendido { color: rgba(0,0,0,0.32); filter: none; }
-.remate__tracto.is-vendido .remate__vidrio { fill: rgba(0,0,0,0.25); }
-.promo-slide.is-active .remate__tracto.is-vendido { animation: remate-vendido .5s calc(1s + var(--i) * 0.16s) ease-in both; }
-@keyframes remate-vendido { from { color: var(--white); transform: none; } 50% { transform: translateX(8px); } to { color: rgba(0,0,0,0.32); transform: none; } }
-
-.remate__leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-family: 'League Spartan', sans-serif; font-weight: 800; font-size: clamp(13px, min(1.05vw, 2vh), 15px); letter-spacing: 0.06em; text-transform: uppercase; }
-.remate__leyenda span { display: inline-flex; align-items: center; gap: 7px; }
-.remate__leyenda span::before { content: ''; width: 10px; height: 10px; border-radius: 2px; }
-.remate__leyenda .is-disp::before { background: var(--white); box-shadow: 0 0 6px rgba(255,255,255,0.6); }
-.remate__leyenda .is-vend { color: rgba(255,255,255,0.75); }
-.remate__leyenda .is-vend::before { background: rgba(0,0,0,0.32); }
-.remate__caption { max-width: 34ch; font-size: clamp(14px, min(1.15vw, 2.2vh), 17px); font-weight: 500; line-height: 1.45; color: rgba(255,255,255,0.95); }
-/* «Hasta agotar existencias» ya lo dice el sello «¡Se agotan!» */
+/* Con el titular ya no hacen falta «Hasta agotar existencias» ni «Modelo 02 de 09» */
 .promo-slide__stock--remate { display: none; }
+
+/* Listón amarillo en la esquina superior derecha */
+.promo-slide__liston { position: absolute; z-index: 3; top: 30px; right: -58px; width: 220px; padding: 9px 0 8px; background: #ffd400; color: var(--black); text-align: center; font-family: 'League Spartan', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; transform: rotate(45deg); box-shadow: 0 6px 16px rgba(0,0,0,0.28); pointer-events: none; }
+.promo-slide.is-active .promo-slide__liston { animation: liston-entra .5s .3s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes liston-entra { from { transform: rotate(45deg) translateY(-60px); } to { transform: rotate(45deg); } }
 
 /* ─── Navidad: pestaña y escena, sobria y en colores de marca ─── */
 .promo-tab--navidad { background: #8f0000; color: var(--white); }
@@ -2077,8 +2052,7 @@
 
 /* Pantallas bajas */
 @media (min-width: 821px) and (max-height: 820px) {
-  .remate { --tag: clamp(124px, 20vh, 156px); gap: 10px; }
-  .remate__caption { display: none; }
+  .remate { gap: 10px; }
   .navidad__contenido { gap: 16px; }
   .navidad__sub { display: none; }
 }
@@ -2090,11 +2064,10 @@
 
 /* Celular: textos arriba, video abajo */
 @media (max-width: 820px) {
-  .remate { --tag: 128px; gap: 10px; }
-  .promo-slide__stock--remate { display: none; }
-  .remate__fila { padding: 16px 0 14px; }
-  .remate__lote { max-width: 190px; }
-  .remate__caption { display: none; }
+  .remate { gap: 8px; }
+  .remate__titulo { font-size: 32px; }
+  .remate__sub { font-size: 12px; }
+  .promo-slide__liston { top: 22px; right: -64px; width: 200px; padding: 7px 0 6px; font-size: 11px; }
   .promo-slide__tag--remate { display: none; }
   .promo-tab__largo, .promo-tab__sub { display: none; }
   .promo-tab__corto { display: inline; }
@@ -2114,12 +2087,11 @@
   .navidad__velo { background: linear-gradient(0deg, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 30%); }
 }
 
-/* Teléfonos chicos o bajos: número más chico para que todo el banner quepa */
-@media (max-width: 820px) and (max-height: 780px), (max-width: 370px) {
-  .remate { --tag: 112px; gap: 8px; }
-  .remate__caption { display: none; }
+/* Teléfonos chicos: titular un poco más chico para que «7 unidades!» quepa */
+@media (max-width: 370px) {
+  .remate__titulo { font-size: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .promo-slide.is-active .remate__colgante, .promo-slide.is-active .remate__sello, .promo-slide.is-active .remate__tracto.is-vendido { animation: none; }
+  .promo-slide.is-active .remate__titulo, .promo-slide.is-active .remate__l2 b, .promo-slide.is-active .promo-slide__liston { animation: none; }
 }
