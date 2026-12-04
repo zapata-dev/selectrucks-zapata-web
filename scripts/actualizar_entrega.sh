@@ -11,6 +11,9 @@
 # Qué NO entra (EXCLUIR, abajo): el README interno, render.yaml, las versiones «standalone»
 # (copias de 5 MB con todo incrustado, y sus fuentes) y las carpetas de trabajo (.github/, scripts/, entrega/,
 # docs/, tests/ y cualquier cosa que empiece con «_»).
+# .mp4: solo archivos normales puestos directamente en assets/navidad/ o en banner-promociones/assets/navidad/
+# (sin subcarpetas ni enlaces), de 1 MiB como máximo cada uno. Los demás formatos de video (.webm, .mov…)
+# no se restringen aquí.
 #
 # Antes de tocar <destino> revisa que no se cuele nada prohibido, corre scripts/verificar_entrega.py y gitleaks.
 # Si algo falla, se detiene y <destino> queda igual. Al final deja un commit solo si hubo cambios; subirlo le
@@ -48,9 +51,17 @@ fuera="$(cd "$TMP" && find . -mindepth 1 -maxdepth 1 ! -name sitio ! -name READM
 [ -z "$fuera" ] || { echo "ALTO: sobra $fuera"; exit 1; }
 seguridad="$(grep -rlIwE 'Qualys|DAST|QID' "$TMP" || true)"
 [ -z "$seguridad" ] || { echo "ALTO: material de seguridad en la entrega:"; echo "$seguridad"; exit 1; }
-prohibidos="$(find "$TMP" \( -name '_*' -o -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '*.xlsx' -o -name '.env*' \
-  -o -name '*.pem' -o -name '*.key' -o -name '*.ps1' -o -name '*.mp4' -o -name '*(standalone)*' \))"
+# Los .mp4 siguen prohibidos, salvo los del video navideño (Safari en iPhone no siempre reproduce WebM y necesita
+# MP4): archivos normales directamente en sitio/assets/navidad/ o sitio/banner-promociones/assets/navidad/.
+# Se busca desde $TMP con rutas relativas, para que el nombre de la carpeta temporal no cuente como patrón.
+prohibidos="$(cd "$TMP" && find . \( -name '_*' -o -name 'AGENTS.md' -o -name 'CLAUDE.md' -o -name '*.xlsx' -o -name '.env*' \
+  -o -name '*.pem' -o -name '*.key' -o -name '*.ps1' -o -name '*(standalone)*' \
+  -o \( -iname '*.mp4' \( ! -type f \
+         -o \( ! -path './sitio/assets/navidad/*' ! -path './sitio/banner-promociones/assets/navidad/*' \) \
+         -o -path './sitio/assets/navidad/*/*' -o -path './sitio/banner-promociones/assets/navidad/*/*' \) \) \))"
 [ -z "$prohibidos" ] || { echo "ALTO: archivos prohibidos:"; echo "$prohibidos"; exit 1; }
+videos_pesados="$(cd "$TMP" && find . -iname '*.mp4' -size +1024k)"
+[ -z "$videos_pesados" ] || { echo "ALTO: video de más de 1 MiB:"; echo "$videos_pesados"; exit 1; }
 
 # 3) Verificación del sitio (referencias, dominios externos, acentos) y gitleaks sobre lo que se va a entregar.
 python3 "$RAIZ/scripts/verificar_entrega.py" "$TMP/sitio"
