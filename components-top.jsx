@@ -262,11 +262,9 @@ function CuentaRegresiva() {
 // Se descarga la primera vez que se abre la pestaña; antes (y con «menos movimiento») se ve la imagen fija.
 const NAVIDAD_VIDEO = {
   poster: 'assets/navidad/tracto-santa-poster.webp',
-  grande: [
-    { src: 'assets/navidad/tracto-santa-1280.webm', type: 'video/webm' },
-    { src: 'assets/navidad/tracto-santa-1280.mp4', type: 'video/mp4' },
-  ],
-  chico: [{ src: 'assets/navidad/tracto-santa-854.mp4', type: 'video/mp4' }],
+  // Solo WebM: la entrega a Marketing no admite .mp4. Si el navegador no lo reproduce, se queda la imagen fija.
+  grande: [{ src: 'assets/navidad/tracto-santa-1280.webm', type: 'video/webm' }],
+  chico: [{ src: 'assets/navidad/tracto-santa-854.webm', type: 'video/webm' }],
 };
 
 function NavidadVideo({ on }) {
